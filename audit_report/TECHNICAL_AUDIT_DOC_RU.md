@@ -1,4 +1,4 @@
-# Полный технический аудит проекта `ak-shumkar-VM` (OpenVAS Scanner + openvasd + GSA)
+# Полный технический аудит проекта `ak-shumkar-VM` (Ak-Shumkar Scanner + ak-shumkard + GSA)
 
 ## 1. Цель и рамки аудита
 
@@ -6,7 +6,7 @@
 
 Что покрыто:
 - Legacy C-сканер (`src/`, `misc/`, `nasl/`) и его жизненный цикл.
-- Rust-стек (`rust/`): `openvasd`, `scannerctl`, `scanner`, `storage`, `feed`, `osp`, Rust NASL.
+- Rust-стек (`rust/`): `ak-shumkard`, `scannerctl`, `scanner`, `storage`, `feed`, `osp`, Rust NASL.
 - Веб-интерфейс GSA (`gsa/`) и его связь с `gsad`/`gvmd`.
 - Контейнерная оркестрация (`docker-compose.full.yml`, `compose/`).
 - Хранилища и схемы данных (Redis/SQLite) на уровне кода и миграций.
@@ -25,15 +25,15 @@
 
 ### 2.2 Основные зоны
 - `src/` (`27` файлов): ядро C-сканера (оркестрация сканирования, процессы, планировщик VT).
-- `misc/` (`41` файл): вспомогательная C-библиотека (`openvas_misc`) — IPC, network, KB, pcap, heartbeat.
+- `misc/` (`41` файл): вспомогательная C-библиотека (`ak-shumkar_misc`) — IPC, network, KB, pcap, heartbeat.
 - `nasl/` (`117` файлов): C NASL-интерпретатор и built-in функции.
 - `rust/src/` (`474` файла): новый Rust-стек сканера.
 - `gsa/src/` (`1963` файла): React/TS фронтенд.
 - `doc/` (`420` файлов): man/doxygen/manual и сопутствующие скрипты.
-- `compose/` (`13` файлов): отдельные compose-сценарии для `openvasd` (HTTP/TLS/mTLS).
+- `compose/` (`13` файлов): отдельные compose-сценарии для `ak-shumkard` (HTTP/TLS/mTLS).
 
 ### 2.3 Rust-подмодули (`rust/src/*`)
-- `openvasd` (`49`), `nasl` (`317`), `scannerctl` (`24`), `storage` (`18`), `scanner` (`10`), `openvas` (`11`), `osp` (`7`), `feed` (`6`), `notus` (`17`), `alive_test` (`6`) и др.
+- `ak-shumkard` (`49`), `nasl` (`317`), `scannerctl` (`24`), `storage` (`18`), `scanner` (`10`), `ak-shumkar` (`11`), `osp` (`7`), `feed` (`6`), `notus` (`17`), `alive_test` (`6`) и др.
 
 ---
 
@@ -42,16 +42,16 @@
 Проект содержит **два параллельных сканерных контура**:
 
 1. Legacy контур (C):
-- исполняемый файл `openvas`;
+- исполняемый файл `ak-shumkar`;
 - C NASL-интерпретатор и VT-движок;
 - Redis как KB/кэш VT;
-- обычно управляется через `ospd-openvas`.
+- обычно управляется через `ospd-ak-shumkar`.
 
 2. Новый контур (Rust):
-- `openvasd` (HTTP Scanner API);
+- `ak-shumkard` (HTTP Scanner API);
 - `scannerctl` (CLI утилита);
 - собственная Rust-реализация NASL, feed-обновления, scheduling, storage;
-- в зависимости от конфигурации работает через OSPD, через wrapper `openvas`, либо через собственные Rust-эндпоинты/сканер.
+- в зависимости от конфигурации работает через OSPD, через wrapper `ak-shumkar`, либо через собственные Rust-эндпоинты/сканер.
 
 Плюс внешний контур управления:
 - `gvmd` (manager),
@@ -64,18 +64,18 @@
 
 ### 4.1 Корневой `CMakeLists.txt`
 Собирает подпроекты:
-- `misc` -> shared lib `openvas_misc_shared`
-- `nasl` -> shared lib `openvas_nasl_shared` + бинари `openvas-nasl`, `openvas-nasl-lint`
-- `src` -> бинарь `openvas`
+- `misc` -> shared lib `ak-shumkar_misc_shared`
+- `nasl` -> shared lib `ak-shumkar_nasl_shared` + бинари `ak-shumkar-nasl`, `ak-shumkar-nasl-lint`
+- `src` -> бинарь `ak-shumkar`
 
 ### 4.2 Бинарные цели
-- `openvas` (`src/main.c` -> `openvas()` в `src/openvas.c`)
-- `openvas-nasl` (standalone интерпретатор)
-- `openvas-nasl-lint`
+- `ak-shumkar` (`src/main.c` -> `ak-shumkar()` в `src/ak-shumkar.c`)
+- `ak-shumkar-nasl` (standalone интерпретатор)
+- `ak-shumkar-nasl-lint`
 
 ### 4.3 Связывание
-- `openvas` зависит от `openvas_nasl_shared` и `openvas_misc_shared`.
-- `openvas_nasl_shared` зависит от `openvas_misc_shared`.
+- `ak-shumkar` зависит от `ak-shumkar_nasl_shared` и `ak-shumkar_misc_shared`.
+- `ak-shumkar_nasl_shared` зависит от `ak-shumkar_misc_shared`.
 - Оба контура завязаны на `libgvm_base/util/boreas`, `glib`, `pcap`, `gcrypt`, `gnutls`, `redis`-доступ через gvm libs.
 
 ---
@@ -83,8 +83,8 @@
 ## 5. Legacy C-сканер: поток выполнения
 
 ## 5.1 Точка входа
-- `src/main.c`: только проксирует в `openvas(argc, argv, env)`.
-- `src/openvas.c`: полноценный CLI и lifecycle:
+- `src/main.c`: только проксирует в `ak-shumkar(argc, argv, env)`.
+- `src/ak-shumkar.c`: полноценный CLI и lifecycle:
   - `--update-vt-info` -> загрузка VT метаданных,
   - `--scan-start <id>` -> запуск скана,
   - `--scan-stop <id>` -> остановка,
@@ -92,13 +92,13 @@
 
 ## 5.2 Инициализация перед сканом (`attack_network_init`)
 Ключевые шаги:
-- установка дефолтных prefs (`set_default_openvas_prefs`),
+- установка дефолтных prefs (`set_default_ak-shumkar_prefs`),
 - чтение конфигурации (`prefs_config`),
 - применение глобальных лимитов (`set_globals_from_preferences`),
 - `plugins_cache_init()` (инициализация NVT cache),
-- выбор канала LSC (`openvasd_server` или MQTT),
+- выбор канала LSC (`ak-shumkard_server` или MQTT),
 - установка signal handlers,
-- подтягивание scan prefs из Redis (`overwrite_openvas_prefs_with_prefs_from_client`).
+- подтягивание scan prefs из Redis (`overwrite_ak-shumkar_prefs_with_prefs_from_client`).
 
 ## 5.3 Основной цикл атаки (`src/attack.c`, `attack_network`)
 Логика:
@@ -144,7 +144,7 @@
 ## 6. NASL в C: структура и роль файлов
 
 ### 6.1 Исполняемые сценарии
-- `nasl/nasl.c`: standalone интерпретатор (`openvas-nasl`), CLI режимы (`description`, `parse`, `lint`, target/KB и т.д.).
+- `nasl/nasl.c`: standalone интерпретатор (`ak-shumkar-nasl`), CLI режимы (`description`, `parse`, `lint`, target/KB и т.д.).
 - `nasl/exec.c`: execution engine AST/выражений.
 - `nasl/nasl_grammar.y`: грамматика (bison), генерирует parser.
 
@@ -170,9 +170,9 @@
 - `kb_cache.c/.h`: кэш `main_kb`.
 - `pcap.c`, `bpf_share.c`: pcap/BPF функции для сетевых проверок.
 - `heartbeat.c`: проверки живости хоста.
-- `ipc.c`, `ipc_openvas.c`, `ipc_pipe.c`: IPC-абстракция.
+- `ipc.c`, `ipc_ak-shumkar.c`, `ipc_pipe.c`: IPC-абстракция.
 - `table_driven_lsc.c/.h`: table-driven LSC / Notus related processing.
-- `openvas-krb5.c/.h`: Kerberos вспомогательный слой.
+- `ak-shumkar-krb5.c/.h`: Kerberos вспомогательный слой.
 - `scan_id.c/.h`: глобальный scan id контекст.
 
 ---
@@ -181,12 +181,12 @@
 
 ## 8.1 Cargo workspace и бинари
 Определены бинари:
-- `openvasd` (`rust/src/openvasd/main.rs`)
+- `ak-shumkard` (`rust/src/ak-shumkard/main.rs`)
 - `scannerctl` (`rust/src/scannerctl/main.rs`)
 - `feed-verifier`, `feed-filter`
 
-## 8.2 `openvasd` startup sequence
-`rust/src/openvasd/main.rs`:
+## 8.2 `ak-shumkard` startup sequence
+`rust/src/ak-shumkard/main.rs`:
 1. Загрузка конфигурации (`Config::load`).
 2. Инициализация логирования.
 3. Создание SQLite pool + применение миграций (`sqlx::migrate!`).
@@ -196,16 +196,16 @@
 7. Конфигурация HTTP runtime (`RuntimeBuilder`) + TLS/mTLS.
 8. Подключение handler-ов и запуск `run_blocking()`.
 
-## 8.3 Конфигурация openvasd
-`rust/src/openvasd/config/mod.rs`:
+## 8.3 Конфигурация ak-shumkard
+`rust/src/ak-shumkard/config/mod.rs`:
 - feed/notus пути и интервалы;
-- scanner type: `ospd | openvas | openvasd`;
+- scanner type: `ospd | ak-shumkar | ak-shumkard`;
 - storage mode: `inmemory | fs | redis` (+ SQLite config v2);
 - scheduler limits (`max_running_scans`, `min_free_mem`, interval);
 - TLS/mTLS и endpoint policy (API key, доступные endpoints).
 
-## 8.4 Scan orchestration в openvasd
-`rust/src/openvasd/scans/*`:
+## 8.4 Scan orchestration в ak-shumkard
+`rust/src/ak-shumkard/scans/*`:
 - REST endpoints для CRUD/статусов/результатов;
 - scheduler loop в `scheduling.rs`:
   - перевод состояний (`stored -> requested -> running -> done/failed`),
@@ -214,8 +214,8 @@
   - контроль feed sync lock.
 - `state_change.rs`: централизованный state-controller поверх SQLite.
 
-## 8.5 VT feed orchestration в openvasd
-`rust/src/openvasd/vts/*`:
+## 8.5 VT feed orchestration в ak-shumkard
+`rust/src/ak-shumkard/vts/*`:
 - `orchestrator.rs`: механизм Need/Allow/Synced для безопасной синхронизации фида.
 - `mod.rs`: выбор backend по scanner type (`redis` vs `sql`).
 - plugin/advisory ingestion с hash-сравнением и периодической синхронизацией.
@@ -225,7 +225,7 @@
 ## 9. Rust scanner engine (`rust/src/scanner`)
 
 Модель слоев (по `scanner/mod.rs`):
-- `OpenvasdScanner` (менеджер всех активных scan run),
+- `Ak-ShumkardScanner` (менеджер всех активных scan run),
 - `RunningScan` (жизненный цикл одного скана),
 - `ScanRunner` (выполнение VT по хостам),
 - `VTRunner` (выполнение одного VT).
@@ -235,9 +235,9 @@
 
 ---
 
-## 10. Rust wrapper для legacy OpenVAS (`rust/src/openvas`)
+## 10. Rust wrapper для legacy Ak-Shumkar (`rust/src/ak-shumkar`)
 
-`openvas/openvas.rs` реализует `Scanner` поверх внешнего процесса `openvas`:
+`ak-shumkar/ak-shumkar.rs` реализует `Scanner` поверх внешнего процесса `ak-shumkar`:
 - хранит карту running child process (`scan_id -> (Child, dbid)`),
 - подготавливает prefs в Redis перед стартом,
 - вызывает `cmd::start/stop` для запуска/остановки,
@@ -275,8 +275,8 @@
 
 ## 12.3 Redis
 Используется в двух ролях:
-- legacy KB/scanprefs/status/results для C/OpenVAS/OSPD;
-- часть Rust backends и bridge-логики (`openvas` wrapper, feed sync варианты).
+- legacy KB/scanprefs/status/results для C/Ak-Shumkar/OSPD;
+- часть Rust backends и bridge-логики (`ak-shumkar` wrapper, feed sync варианты).
 
 ---
 
@@ -309,7 +309,7 @@
 ## 14.4 Runtime связь
 - GSA общается с `gsad` API.
 - `gsad` общается с `gvmd` через сокет.
-- `gvmd` управляет сканером через OSP/ospd-openvas.
+- `gvmd` управляет сканером через OSP/ospd-ak-shumkar.
 
 ---
 
@@ -319,7 +319,7 @@
 Определяет полный стенд:
 - feed data containers,
 - infra (`redis-server`, `pg-gvm`),
-- scanner/services (`openvas`, `ospd-openvas`, `openvasd`),
+- scanner/services (`ak-shumkar`, `ospd-ak-shumkar`, `ak-shumkard`),
 - manager (`gvmd`),
 - web (`gsad`, `gsa` nginx).
 
@@ -346,36 +346,36 @@
 - полный стек: `docker-compose.full.yml`;
 - минимальный стенд scanner API: `compose/*.yaml`.
 
-### 15.4.1 `openvas.conf` (legacy OpenVAS scanner preferences)
+### 15.4.1 `ak-shumkar.conf` (legacy Ak-Shumkar scanner preferences)
 
 Что это:
-- Файл предпочтений/настроек legacy C-сканера (`openvas`), который влияет на runtime (лимиты, поведение проверок, интеграции вроде `openvasd_server`, опции alive-test и т.д.).
+- Файл предпочтений/настроек legacy C-сканера (`ak-shumkar`), который влияет на runtime (лимиты, поведение проверок, интеграции вроде `ak-shumkard_server`, опции alive-test и т.д.).
 
 Где берется в full stack:
-- В [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) файл **генерируется** oneshot-сервисом `configure-openvas` и сохраняется в named volume `openvas_data_vol` (монтируется как `/etc/openvas` в контейнеры `openvas` и `ospd-openvas`).
+- В [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) файл **генерируется** oneshot-сервисом `configure-ak-shumkar` и сохраняется в named volume `ak-shumkar_data_vol` (монтируется как `/etc/ak-shumkar` в контейнеры `ak-shumkar` и `ospd-ak-shumkar`).
 - В этом compose он создается командой вида:
-  - `printf "table_driven_lsc = yes\nopenvasd_server = http://openvasd:80\n" > /mnt/openvas.conf`
+  - `printf "table_driven_lsc = yes\nak-shumkard_server = http://ak-shumkard:80\n" > /mnt/ak-shumkar.conf`
 
 Где берется в `compose/`:
-- В [compose/base.yaml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/compose/base.yaml) и override-файлах ([compose/tls.yaml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/compose/tls.yaml), [compose/mtls.yaml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/compose/mtls.yaml)) `openvas.conf` также **генерируется** сервисом `configure-openvas`, но параметры берутся из env `OPENVASD_PROTOCOL`/`OPENVASD_PORT`.
+- В [compose/base.yaml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/compose/base.yaml) и override-файлах ([compose/tls.yaml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/compose/tls.yaml), [compose/mtls.yaml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/compose/mtls.yaml)) `ak-shumkar.conf` также **генерируется** сервисом `configure-ak-shumkar`, но параметры берутся из env `AK-SHUMKARD_PROTOCOL`/`AK-SHUMKARD_PORT`.
 
 Как поменять:
-- Править генерацию: изменить команду/переменные у `configure-openvas` (в `docker-compose.full.yml` или в `compose/*.yaml`).
-- Подложить свой файл: смонтировать bind-mount *файла* на `/etc/openvas/openvas.conf` (он перекроет файл из volume).
+- Править генерацию: изменить команду/переменные у `configure-ak-shumkar` (в `docker-compose.full.yml` или в `compose/*.yaml`).
+- Подложить свой файл: смонтировать bind-mount *файла* на `/etc/ak-shumkar/ak-shumkar.conf` (он перекроет файл из volume).
 
-### 15.4.2 `ospd-openvas.conf` (OSPd bridge configuration)
+### 15.4.2 `ospd-ak-shumkar.conf` (OSPd bridge configuration)
 
 Что это:
-- Конфиг демона `ospd-openvas` (OSPd-обертки), который управляет запуском `openvas`, доступом к feed/Notus, сокетами и прочими параметрами OSP/OSPd.
+- Конфиг демона `ospd-ak-shumkar` (OSPd-обертки), который управляет запуском `ak-shumkar`, доступом к feed/Notus, сокетами и прочими параметрами OSP/OSPd.
 
 Где берется в full stack:
-- В [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) сервис `ospd-openvas` запускается с:
-  - `--config /etc/gvm/ospd-openvas.conf`
-- При этом **в compose нет volume-mount на этот путь**, значит конфиг берется **изнутри образа** `registry.community.greenbone.net/community/ospd-openvas:stable` (дефолтный конфиг образа).
+- В [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) сервис `ospd-ak-shumkar` запускается с:
+  - `--config /etc/gvm/ospd-ak-shumkar.conf`
+- При этом **в compose нет volume-mount на этот путь**, значит конфиг берется **изнутри образа** `registry.community.greenbone.net/community/ospd-ak-shumkar:stable` (дефолтный конфиг образа).
 
 Как поменять (практически):
 - Добавить mount своего файла, например:
-  - `./my-ospd-openvas.conf:/etc/gvm/ospd-openvas.conf:ro`
+  - `./my-ospd-ak-shumkar.conf:/etc/gvm/ospd-ak-shumkar.conf:ro`
 
 ### 15.4.3 Redis (KB/кэш для legacy сканера, storage для части Rust)
 
@@ -384,7 +384,7 @@
 
 Где берется в full stack:
 - В [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) сервис `redis-server` — это готовый образ `community/redis-server` и общий сокет в volume `redis_socket_vol:/run/redis/`.
-- Файл [config/redis-openvas.conf](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/config/redis-openvas.conf) в full stack compose **не подключен** напрямую: он предназначен в первую очередь для нативной установки (systemd) или кастомного запуска redis (см. `INSTALL.md`/`doc/full_installation_guide.md`).
+- Файл [config/redis-ak-shumkar.conf](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/config/redis-ak-shumkar.conf) в full stack compose **не подключен** напрямую: он предназначен в первую очередь для нативной установки (systemd) или кастомного запуска redis (см. `INSTALL.md`/`doc/full_installation_guide.md`).
 
 Как поменять:
 - Если нужен свой `redis.conf`: смонтировать файл и поменять `command` redis-контейнера (или использовать образ/entrypoint, который это поддерживает).
@@ -419,32 +419,32 @@
 Как поменять:
 - Править `GSAD_ARGS` в compose.
 
-### 15.4.6 `openvasd` (Rust HTTP Scanner API) и его конфиги
+### 15.4.6 `ak-shumkard` (Rust HTTP Scanner API) и его конфиги
 
 Важно:
-- В full stack [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) сервис `openvasd` помечен как `image: openvasd-local` и получает env вроде `LISTENING=0.0.0.0:80`. То есть конфигурация передается **через переменные окружения/CLI** (в зависимости от того, как собран образ).
-- В минимальном стенде `compose/` используется `community/openvas-scanner:stable` как образ `openvasd` и задаются env для TLS/mTLS.
+- В full stack [docker-compose.full.yml](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/docker-compose.full.yml) сервис `ak-shumkard` помечен как `image: ak-shumkard-local` и получает env вроде `LISTENING=0.0.0.0:80`. То есть конфигурация передается **через переменные окружения/CLI** (в зависимости от того, как собран образ).
+- В минимальном стенде `compose/` используется `community/ak-shumkar-scanner:stable` как образ `ak-shumkard` и задаются env для TLS/mTLS.
 
-Какие ключевые env/CLI ожидает `openvasd` (по коду):
-- Реализовано в [rust/src/openvasd/config/mod.rs](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/rust/src/openvasd/config/mod.rs).
+Какие ключевые env/CLI ожидает `ak-shumkard` (по коду):
+- Реализовано в [rust/src/ak-shumkard/config/mod.rs](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/rust/src/ak-shumkard/config/mod.rs).
 - Поддерживаются как минимум:
-  - `OPENVASD_CONFIG` (путь к TOML конфигу),
-  - `LISTENING`, `API_KEY`, `SCANNER_TYPE`, `OPENVASD_MODE`,
+  - `AK-SHUMKARD_CONFIG` (путь к TOML конфигу),
+  - `LISTENING`, `API_KEY`, `SCANNER_TYPE`, `AK-SHUMKARD_MODE`,
   - `STORAGE_TYPE`, `STORAGE_PATH`, `REDIS_URL`,
   - `FEED_PATH`, `NOTUS_PRODUCTS`, `NOTUS_ADVISORIES`,
   - `TLS_CERTS`, `TLS_KEY`, `TLS_CLIENT_CERTS`,
   - `OSPD_SOCKET`, `READ_TIMEOUT` и др.
 
 Как поменять:
-- Самый прямой путь: добавить/изменить env у сервиса `openvasd` в compose.
-- Для больших конфигураций: смонтировать TOML и указать `OPENVASD_CONFIG=/path/to/config.toml`.
+- Самый прямой путь: добавить/изменить env у сервиса `ak-shumkard` в compose.
+- Для больших конфигураций: смонтировать TOML и указать `AK-SHUMKARD_CONFIG=/path/to/config.toml`.
 
 ---
 
 ## 16. Карта ответственности ключевых файлов
 
 ### 16.1 Legacy C (ядро)
-- `src/openvas.c`: главный runtime lifecycle сканера.
+- `src/ak-shumkar.c`: главный runtime lifecycle сканера.
 - `src/attack.c`: orchestration хостов и VT запуска.
 - `src/pluginscheduler.c`: DAG/зависимости VT.
 - `src/pluginlaunch.c`: управление процессами VT и лимитами.
@@ -460,12 +460,12 @@
 - `nasl/nasl_grammar.y`: grammar/parser generation.
 
 ### 16.3 Rust core
-- `rust/src/openvasd/main.rs`: daemon bootstrap.
-- `rust/src/openvasd/scans/mod.rs`: scans API + DB CRUD.
-- `rust/src/openvasd/scans/scheduling.rs`: scheduler loop.
-- `rust/src/openvasd/vts/orchestrator.rs`: feed sync coordinator.
-- `rust/src/scanner/mod.rs`: OpenvasdScanner abstraction.
-- `rust/src/openvas/openvas.rs`: bridge к legacy openvas process.
+- `rust/src/ak-shumkard/main.rs`: daemon bootstrap.
+- `rust/src/ak-shumkard/scans/mod.rs`: scans API + DB CRUD.
+- `rust/src/ak-shumkard/scans/scheduling.rs`: scheduler loop.
+- `rust/src/ak-shumkard/vts/orchestrator.rs`: feed sync coordinator.
+- `rust/src/scanner/mod.rs`: Ak-ShumkardScanner abstraction.
+- `rust/src/ak-shumkar/ak-shumkar.rs`: bridge к legacy ak-shumkar process.
 - `rust/src/storage/mod.rs`: dispatcher/retriever/remover contracts.
 
 ### 16.4 GSA
@@ -478,13 +478,13 @@
 ## 17. Межмодульные связи (как именно сцеплены файлы)
 
 ## 17.1 C runtime цепочка
-`src/main.c` -> `src/openvas.c` -> `src/attack.c` -> `src/pluginlaunch.c`/`src/pluginscheduler.c` -> `src/nasl_plugins.c` -> `nasl/*.c` -> `misc/*.c` -> KB/результаты.
+`src/main.c` -> `src/ak-shumkar.c` -> `src/attack.c` -> `src/pluginlaunch.c`/`src/pluginscheduler.c` -> `src/nasl_plugins.c` -> `nasl/*.c` -> `misc/*.c` -> KB/результаты.
 
-## 17.2 Rust openvasd цепочка
-`openvasd/main.rs` -> `openvasd/config` + DB migrate -> `openvasd/vts` + `openvasd/scans` -> backend scanner (`osp`/`openvas`/`openvasd`) -> storage/results.
+## 17.2 Rust ak-shumkard цепочка
+`ak-shumkard/main.rs` -> `ak-shumkard/config` + DB migrate -> `ak-shumkard/vts` + `ak-shumkard/scans` -> backend scanner (`osp`/`ak-shumkar`/`ak-shumkard`) -> storage/results.
 
 ## 17.3 Full platform chain
-`GSA` -> `gsad` -> `gvmd` -> `ospd-openvas`/`openvasd` -> `openvas` + `NASL VT` -> Redis/SQLite -> результаты обратно вверх.
+`GSA` -> `gsad` -> `gvmd` -> `ospd-ak-shumkar`/`ak-shumkard` -> `ak-shumkar` + `NASL VT` -> Redis/SQLite -> результаты обратно вверх.
 
 ---
 
@@ -500,8 +500,8 @@
 ## 19. Рекомендованный порядок чтения кода для онбординга
 
 1. `README.md` -> `INSTALL.md` -> `docker-compose.full.yml`.
-2. Legacy path: `src/openvas.c` -> `src/attack.c` -> `src/pluginlaunch.c` -> `src/pluginscheduler.c` -> `nasl/nasl_init.c`.
-3. Rust path: `rust/src/openvasd/main.rs` -> `openvasd/config` -> `openvasd/scans` -> `openvasd/vts` -> `scanner` -> `storage`.
+2. Legacy path: `src/ak-shumkar.c` -> `src/attack.c` -> `src/pluginlaunch.c` -> `src/pluginscheduler.c` -> `nasl/nasl_init.c`.
+3. Rust path: `rust/src/ak-shumkard/main.rs` -> `ak-shumkard/config` -> `ak-shumkard/scans` -> `ak-shumkard/vts` -> `scanner` -> `storage`.
 4. UI path: `gsa/src/index.tsx` -> `web/App.tsx` -> `gmp/*` + `web/pages/*`.
 
 ---
@@ -514,7 +514,7 @@
 - отдельный фронтенд GSA,
 - контейнерный orchestration-слой, объединяющий все компоненты.
 
-Критический инженерный факт: **в продуктивной логике одновременно живут несколько поколений сканерной инфраструктуры**, поэтому любые изменения нужно проектировать с учетом совместимости C/OpenVAS/OSPD/Rust/openvasd контуров.
+Критический инженерный факт: **в продуктивной логике одновременно живут несколько поколений сканерной инфраструктуры**, поэтому любые изменения нужно проектировать с учетом совместимости C/Ak-Shumkar/OSPD/Rust/ak-shumkard контуров.
 
 ---
 
@@ -531,9 +531,9 @@
 - `src/hosts.h`
 - `src/main.c`
 - `src/nasl_plugins.c`
-- `src/openvas.c`
-- `src/openvas.h`
-- `src/openvas_log_conf.cmake_in`
+- `src/ak-shumkar.c`
+- `src/ak-shumkar.h`
+- `src/ak-shumkar_log_conf.cmake_in`
 - `src/pluginlaunch.c`
 - `src/pluginlaunch.h`
 - `src/pluginload.c`
@@ -554,13 +554,13 @@
 - `misc/ftp_funcs.c`, `misc/ftp_funcs.h`
 - `misc/heartbeat.c`, `misc/heartbeat.h`
 - `misc/ipc.c`, `misc/ipc.h`
-- `misc/ipc_openvas.c`, `misc/ipc_openvas.h`, `misc/ipc_openvas_tests.c`
+- `misc/ipc_ak-shumkar.c`, `misc/ipc_ak-shumkar.h`, `misc/ipc_ak-shumkar_tests.c`
 - `misc/ipc_pipe.c`, `misc/ipc_pipe.h`
 - `misc/kb_cache.c`, `misc/kb_cache.h`
 - `misc/network.c`, `misc/network.h`
 - `misc/nvt_categories.h`
-- `misc/openvas-krb5.c`, `misc/openvas-krb5.h`
-- `misc/pcap.c`, `misc/pcap_openvas.h`, `misc/pcap_tests.c`
+- `misc/ak-shumkar-krb5.c`, `misc/ak-shumkar-krb5.h`
+- `misc/pcap.c`, `misc/pcap_ak-shumkar.h`, `misc/pcap_tests.c`
 - `misc/plugutils.c`, `misc/plugutils.h`
 - `misc/scan_id.c`, `misc/scan_id.h`
 - `misc/scanneraux.c`, `misc/scanneraux.h`
@@ -582,7 +582,7 @@
 
 ## 22. Приложение B: ключевые файлы Rust-контуров
 
-### 22.1 `rust/src/openvasd/`
+### 22.1 `rust/src/ak-shumkard/`
 - `main.rs` — bootstrap и запуск runtime.
 - `config/mod.rs` — типы конфигурации.
 - `scans/mod.rs`, `scans/scheduling.rs`, `scans/state_change.rs` — API/планировщик/состояния сканов.
@@ -595,9 +595,9 @@
 - `running_scan.rs`, `scan_runner.rs`, `vt_runner.rs` — execution pipeline.
 - `preferences/*` — scanner preferences.
 
-### 22.3 `rust/src/openvas/`
-- `openvas.rs` — управление legacy `openvas` как backend.
-- `openvas_redis.rs`, `result_collector.rs`, `pref_handler.rs`, `cmd.rs`.
+### 22.3 `rust/src/ak-shumkar/`
+- `ak-shumkar.rs` — управление legacy `ak-shumkar` как backend.
+- `ak-shumkar_redis.rs`, `result_collector.rs`, `pref_handler.rs`, `cmd.rs`.
 
 ### 22.4 `rust/src/nasl/`
 - `syntax/*`, `interpreter/*`, `builtin/*`, `utils/*`.
@@ -607,16 +607,16 @@
 
 ## 23. Детализированные последовательности выполнения (runtime sequences)
 
-## 23.1 Sequence: запуск `openvas --scan-start <scan_id>`
+## 23.1 Sequence: запуск `ak-shumkar --scan-start <scan_id>`
 
-1. **CLI разбор в `src/openvas.c`**
+1. **CLI разбор в `src/ak-shumkar.c`**
 - считываются флаги, `scan_id`, `config_file`.
 - инициализируется логирование и sentry.
 
 2. **Инициализация скана (`attack_network_init`)**
 - дефолтные prefs -> `prefs_config` -> глобальные лимиты.
 - проверка/инициализация NVT cache (`plugins_cache_init`).
-- выбор LSC backend (`openvasd_server` или MQTT).
+- выбор LSC backend (`ak-shumkard_server` или MQTT).
 - установка signal handlers (`SIGTERM/SIGINT/SIGQUIT/SIGCHLD`).
 - перенос scan-specific preferences из Redis в локальные prefs.
 
@@ -636,9 +636,9 @@
 - сбор статуса/логов/метрик.
 - установка scan state `finished` в KB.
 
-## 23.2 Sequence: обновление VT метаданных (`openvas -u`)
+## 23.2 Sequence: обновление VT метаданных (`ak-shumkar -u`)
 
-1. `openvas.c` входит в ветку `--update-vt-info`.
+1. `ak-shumkar.c` входит в ветку `--update-vt-info`.
 2. `plugins_init()`:
 - `plugins_cache_init()`:
   - `nvticache_init(plugins_folder, db_address)`
@@ -651,9 +651,9 @@
 - `nvticache_save()`
 3. завершение процесса.
 
-## 23.3 Sequence: запуск `openvasd`
+## 23.3 Sequence: запуск `ak-shumkard`
 
-1. `openvasd/main.rs`: загрузка `Config`.
+1. `ak-shumkard/main.rs`: загрузка `Config`.
 2. `setup_sqlite()` и `MIGRATOR.run(...)`.
 3. `vts::init(...)`:
 - выбор sync backend (`redis`/`sql`) по `scanner_type`.
@@ -668,7 +668,7 @@
 - container-image endpoints.
 6. запуск `run_blocking()`.
 
-## 23.4 Sequence: openvasd scheduler loop (обобщенно)
+## 23.4 Sequence: ak-shumkard scheduler loop (обобщенно)
 
 На каждом тике:
 1. проверка `feed_sync_in_progress`; если true, новые сканы не стартуют.
@@ -683,7 +683,7 @@
 
 ## 24. Конфигурационные точки и их влияние на поведение
 
-## 24.1 Legacy C scanner (`openvas.conf` + prefs)
+## 24.1 Legacy C scanner (`ak-shumkar.conf` + prefs)
 
 Ключевые параметры, влияющие на интенсивность скана:
 - `max_hosts`: число одновременно сканируемых хостов.
@@ -692,19 +692,19 @@
 - `test_alive_hosts_only`: включение alive-detection перед VT.
 - `allow_simultaneous_ips`: параллелизм по IP.
 - `table_driven_lsc`: включение table-driven LSC (Notus-путь).
-- `openvasd_server` / `mqtt_server_uri`: канал LSC интеграции.
+- `ak-shumkard_server` / `mqtt_server_uri`: канал LSC интеграции.
 
 Ключевые параметры выбора VT:
 - `plugin_set`: OID-список VT для scheduler.
 - `auto_enable_dependencies`: автозагрузка dependency VT.
 - `exclude_hosts`, `reverse_lookup_*`, `hosts_*_allow/deny`.
 
-## 24.2 `openvasd` (Rust, `openvasd.toml`)
+## 24.2 `ak-shumkard` (Rust, `ak-shumkard.toml`)
 
 Ключевые группы:
 - `feed.*`: путь, интервал проверки, signature-check.
 - `notus.*`: пути advisories/products.
-- `scanner.type`: `ospd | openvas | openvasd`.
+- `scanner.type`: `ospd | ak-shumkar | ak-shumkard`.
 - `scheduler.*`: очередь/параллелизм/ограничения по памяти.
 - `storage.*`: тип и параметры хранилища.
 - `tls.*`: cert/key/client certs (mTLS).
@@ -712,12 +712,12 @@
 
 ## 24.3 Практический эффект `scanner.type`
 
-- `ospd`: openvasd выступает как API-слой к OSPD backend.
-- `openvas`: openvasd управляет внешним процессом `openvas` через Rust wrapper.
-- `openvasd`: целевой путь к полноценному Rust scanner stack.
+- `ospd`: ak-shumkard выступает как API-слой к OSPD backend.
+- `ak-shumkar`: ak-shumkard управляет внешним процессом `ak-shumkar` через Rust wrapper.
+- `ak-shumkard`: целевой путь к полноценному Rust scanner stack.
 
 ## 24.4 Специальные режимы (USE_PATCHED_GVMD)
-В текущем состоянии платформы режим `USE_PATCHED_GVMD=1` является **стандартным**. Он гарантирует, что менеджер сканирования (`gvmd`) умеет работать с композитными сканерами (типы 11 и 12), что необходимо для совместного использования OpenVAS и CVE-сканеров в рамках одной задачи.
+В текущем состоянии платформы режим `USE_PATCHED_GVMD=1` является **стандартным**. Он гарантирует, что менеджер сканирования (`gvmd`) умеет работать с композитными сканерами (типы 11 и 12), что необходимо для совместного использования Ak-Shumkar и CVE-сканеров в рамках одной задачи.
 
 ---
 
@@ -727,11 +727,11 @@
 
 Проверить:
 1. C path:
-- `src/openvas.c` (`attack_network_init`, `overwrite_openvas_prefs_with_prefs_from_client`)
+- `src/ak-shumkar.c` (`attack_network_init`, `overwrite_ak-shumkar_prefs_with_prefs_from_client`)
 - доступность Redis KB и наличие `internal/<scan_id>/scanprefs`.
 2. Rust path:
-- `openvasd/scans/scheduling.rs` (state transitions)
-- `openvasd/vts/orchestrator.rs` (не ожидает ли Allow feed sync)
+- `ak-shumkard/scans/scheduling.rs` (state transitions)
+- `ak-shumkard/vts/orchestrator.rs` (не ожидает ли Allow feed sync)
 - SQLite state в `scans.status`.
 
 ## 25.2 Симптом: “много VT timeout”
@@ -747,12 +747,12 @@
 - профиль VT (`plugin_set`), LSC/NASL покрытие.
 - `max_checks` и host parallelism.
 - credential quality и повторные auth-попытки.
-- backend mode (`ospd/openvas/openvasd`) и policy скана.
+- backend mode (`ospd/ak-shumkar/ak-shumkard`) и policy скана.
 
 ## 25.4 Симптом: “feed не синхронизируется”
 
 Проверить:
-- `rust/src/openvasd/vts/orchestrator.rs` (Need/Allow/Synced цикл).
+- `rust/src/ak-shumkard/vts/orchestrator.rs` (Need/Allow/Synced цикл).
 - hash/cached_hash consistency.
 - signature validation (`feed::check_signature`) и `GNUPGHOME`.
 - наличие ожидаемых feed файлов (`sha256sums`, `vt-metadata.json`, advisories).
@@ -761,7 +761,7 @@
 
 Проверить:
 - состояние хостов (`host_dead/host_alive/host_scanning`).
-- `results` insert path в `openvasd/scans/mod.rs`.
+- `results` insert path в `ak-shumkard/scans/mod.rs`.
 - для C-контура: публикация в `internal/results` через `plugutils`/`attack`.
 - наличие root-привилегий для raw/packet-forgery VT.
 
@@ -771,8 +771,8 @@
 
 ## 26.1 Границы доверия
 
-1. **Внешний клиент** -> `openvasd` API (HTTP/TLS/mTLS).
-2. `openvasd` -> backend scanner (`ospd`, `openvas` или internal).
+1. **Внешний клиент** -> `ak-shumkard` API (HTTP/TLS/mTLS).
+2. `ak-shumkard` -> backend scanner (`ospd`, `ak-shumkar` или internal).
 3. scanner -> target hosts (network trust boundary).
 4. scanner <-> Redis/SQLite (data integrity boundary).
 5. feed source -> feed files -> verifier/signer checks.
@@ -780,9 +780,9 @@
 ## 26.2 Критичные security-моменты
 
 - Feed integrity: hash + подпись (при включенной проверке).
-- Credential handling: в openvasd auth_data хранится в шифруемом blob-поле.
+- Credential handling: в ak-shumkard auth_data хранится в шифруемом blob-поле.
 - Root-required VT: без root часть сетевых проверок неполная.
-- mTLS режим для openvasd предпочтительнее чистого API-key.
+- mTLS режим для ak-shumkard предпочтительнее чистого API-key.
 
 ## 26.3 Риск-паттерны
 
@@ -797,11 +797,11 @@
 
 | Данные | Где создаются | Где хранятся | Кто читает |
 |---|---|---|---|
-| VT metadata (legacy) | `plugins_init`/NASL description | Redis nvticache | OSPD/openvas/scanner paths |
-| VT metadata (rust) | `vts` sync (`sql`/`redis`) | SQLite `plugins` или Redis | openvasd VTs endpoints/scanner |
-| Scan prefs | client -> scanner/openvasd | Redis (legacy), SQLite (rust) | scanner runtime |
-| Host progress | scanner runtime | SQLite `host_scanning`/status fields | openvasd status endpoints |
-| Findings/results | VT execution | Redis `internal/results` и/или SQLite `results` | gvmd/openvasd clients |
+| VT metadata (legacy) | `plugins_init`/NASL description | Redis nvticache | OSPD/ak-shumkar/scanner paths |
+| VT metadata (rust) | `vts` sync (`sql`/`redis`) | SQLite `plugins` или Redis | ak-shumkard VTs endpoints/scanner |
+| Scan prefs | client -> scanner/ak-shumkard | Redis (legacy), SQLite (rust) | scanner runtime |
+| Host progress | scanner runtime | SQLite `host_scanning`/status fields | ak-shumkard status endpoints |
+| Findings/results | VT execution | Redis `internal/results` и/или SQLite `results` | gvmd/ak-shumkard clients |
 | KB items | NASL/runtime writes | Redis (legacy), SQLite `knowledge_base_items` (rust path) | dependent VT / result collectors |
 
 ---
@@ -818,7 +818,7 @@
 - привести C и Rust контуры к единому формату событий/метрик (scan_id/host/vt correlation id).
 
 4. **Де-дубликация feed pathways**
-- документировать и постепенно сокращать перекрывающиеся pathways (`openvas -u`, `scannerctl feed update`, openvasd vts sync).
+- документировать и постепенно сокращать перекрывающиеся pathways (`ak-shumkar -u`, `scannerctl feed update`, ak-shumkard vts sync).
 
 5. **Контроль concurrency профилей**
 - добавить преднастроенные безопасные/агрессивные performance-профили с явными лимитами.
@@ -830,7 +830,7 @@
 1. Перед запуском сканов проверить:
 - feed актуален и валиден,
 - Redis/SQLite доступны,
-- scanner mode (`ospd/openvas/openvasd`) ожидаемый,
+- scanner mode (`ospd/ak-shumkar/ak-shumkard`) ожидаемый,
 - creds и target policy корректны.
 
 2. При инциденте “скан не идет”:
@@ -854,82 +854,82 @@
 
 ---
 
-## 31. File-by-file: `rust/src/openvasd/*`
+## 31. File-by-file: `rust/src/ak-shumkard/*`
 
-Ниже перечислены файлы openvasd-контура и их роль в системе.
+Ниже перечислены файлы ak-shumkard-контура и их роль в системе.
 
-## 31.1 Корневые файлы openvasd
+## 31.1 Корневые файлы ak-shumkard
 
-- `openvasd/main.rs`
+- `ak-shumkard/main.rs`
   - Точка входа демона.
   - Инициализирует runtime, SQLite pool, миграции, VT/scans/notus endpoints, TLS/mTLS.
 
-- `openvasd/README.md`
+- `ak-shumkard/README.md`
   - Эксплуатационная документация по конфигурации, auth, TLS/mTLS, mode.
 
-- `openvasd/crypt.rs`
+- `ak-shumkard/crypt.rs`
   - Абстракции шифрования/дешифрования (`Crypt`) для чувствительных данных (например, credentials blob).
 
-- `openvasd/json_stream.rs`
+- `ak-shumkard/json_stream.rs`
   - Потоковый парсинг JSON-массивов (важно для больших feed/metadata без чрезмерного потребления RAM).
 
-## 31.2 `openvasd/config/*`
+## 31.2 `ak-shumkard/config/*`
 
-- `openvasd/config/mod.rs`
-  - Главная модель конфигурации openvasd.
+- `ak-shumkard/config/mod.rs`
+  - Главная модель конфигурации ak-shumkard.
   - Типы: feed/notus/scanner/scheduler/storage/tls/endpoints/listener/mode.
 
-- `openvasd/config/logging.rs`
+- `ak-shumkard/config/logging.rs`
   - Инициализация и адаптация уровней логирования.
 
-- `openvasd/config/snapshots/*.snap`
+- `ak-shumkard/config/snapshots/*.snap`
   - Snapshot-тесты дефолтов/парсинга конфигурации.
 
-## 31.3 `openvasd/database/*`
+## 31.3 `ak-shumkard/database/*`
 
-- `openvasd/database/mod.rs`
-  - Публичный модуль БД openvasd.
+- `ak-shumkard/database/mod.rs`
+  - Публичный модуль БД ak-shumkard.
 
-- `openvasd/database/sqlite.rs`
+- `ak-shumkard/database/sqlite.rs`
   - Контейнер единого активного SQLite соединения с retry/replace при IO-ошибках.
   - Используется для сериализованных критичных операций state-machine.
 
-## 31.4 `openvasd/scans/*`
+## 31.4 `ak-shumkard/scans/*`
 
-- `openvasd/scans/mod.rs`
+- `ak-shumkard/scans/mod.rs`
   - Реализация scan endpoint-логики (CRUD и связанная DB-логика).
   - Вставка scan-конфига в SQLite: hosts, ports, prefs, vts, vt params, credentials.
 
-- `openvasd/scans/scheduling.rs`
+- `ak-shumkard/scans/scheduling.rs`
   - Периодический scheduler loop.
   - Переходы состояний, запуск backend scanner, сбор результатов, финализация сканов.
   - Координация с VT feed sync (блокировки запуска во время sync).
 
-- `openvasd/scans/state_change.rs`
+- `ak-shumkard/scans/state_change.rs`
   - Центр управления status-машиной и host-progress.
   - Query helpers + `ScanStateController`.
 
-## 31.5 `openvasd/vts/*`
+## 31.5 `ak-shumkard/vts/*`
 
-- `openvasd/vts/mod.rs`
+- `ak-shumkard/vts/mod.rs`
   - Точка инициализации VT endpoints и feed sync backend (`redis` или `sql`).
 
-- `openvasd/vts/orchestrator.rs`
+- `ak-shumkard/vts/orchestrator.rs`
   - Координатор синхронизации feed.
   - Протокол сообщений `Need -> Allow -> Synced` между sync worker и scheduler.
 
-- `openvasd/vts/sql.rs`
+- `ak-shumkard/vts/sql.rs`
   - SQL backend хранения/обновления VT metadata в SQLite (`feed`, `plugins`, advisory blobs).
 
-- `openvasd/vts/redis.rs`
+- `ak-shumkard/vts/redis.rs`
   - Redis backend для VT feed path (legacy-compatible сценарии).
 
-## 31.6 `openvasd/notus/*`
+## 31.6 `ak-shumkard/notus/*`
 
-- `openvasd/notus/mod.rs`
-  - Notus endpoint wiring для openvasd API.
+- `ak-shumkard/notus/mod.rs`
+  - Notus endpoint wiring для ak-shumkard API.
 
-## 31.7 `openvasd/container_image_scanner/*`
+## 31.7 `ak-shumkard/container_image_scanner/*`
 
 - `container_image_scanner/mod.rs`
   - Инициализация подподсистемы container image scanning.
@@ -983,10 +983,10 @@
 ## 32.1 `src/*` — scanner runtime orchestration
 
 - `src/main.c`
-  - Минимальный entrypoint, проксирует в `openvas()`.
+  - Минимальный entrypoint, проксирует в `ak-shumkar()`.
 
-- `src/openvas.c`
-  - Главный lifecycle-оркестратор процесса `openvas`.
+- `src/ak-shumkar.c`
+  - Главный lifecycle-оркестратор процесса `ak-shumkar`.
   - CLI режимы: scan-start/stop, update-vt-info, print specs/version.
 
 - `src/attack.c`
@@ -1038,10 +1038,10 @@
 - `misc/kb_cache.c/.h`
   - Кэш `main_kb` link/handle.
 
-- `misc/ipc.c/.h`, `misc/ipc_pipe.c/.h`, `misc/ipc_openvas.c/.h`
+- `misc/ipc.c/.h`, `misc/ipc_pipe.c/.h`, `misc/ipc_ak-shumkar.c/.h`
   - IPC abstractions и JSON-представление сообщений.
 
-- `misc/pcap.c`, `misc/pcap_openvas.h`, `misc/bpf_share.c/.h`
+- `misc/pcap.c`, `misc/pcap_ak-shumkar.h`, `misc/bpf_share.c/.h`
   - Сетевое захватывание/маршрутизация/BPF helpers.
 
 - `misc/heartbeat.c/.h`
@@ -1053,7 +1053,7 @@
 - `misc/user_agent.c/.h`
   - User-Agent формирование/получение для HTTP-проверок.
 
-- `misc/openvas-krb5.c/.h`
+- `misc/ak-shumkar-krb5.c/.h`
   - Kerberos helper API.
 
 - `misc/scan_id.c/.h`
@@ -1102,7 +1102,7 @@
 - `nasl/nasl_snmp.c/.h`
 - `nasl/nasl_wmi.c/.h`
 - `nasl/nasl_builtin_find_service.c`
-- `nasl/nasl_builtin_openvas_tcp_scanner.c`
+- `nasl/nasl_builtin_ak-shumkar_tcp_scanner.c`
 
 ### 32.3.4 Packet forging/raw path
 - `nasl/nasl_packet_forgery.c/.h`
@@ -1137,7 +1137,7 @@
 - `nasl/nasl_func.c/.h`
 
 ### 32.3.8 Interfaces and stubs
-- `nasl/openvas_smb_interface.h`, `nasl/openvas_wmi_interface.h`
+- `nasl/ak-shumkar_smb_interface.h`, `nasl/ak-shumkar_wmi_interface.h`
 - `nasl/smb_interface_stub.c`, `nasl/wmi_interface_stub.c`
 
 ### 32.3.9 Test scripts
@@ -1186,7 +1186,7 @@
 1. `pluginlaunch.c`: waiting loops, timeout kills, saturation max_running_processes.
 2. `attack.c`: host queue progression и alive-detection latency.
 3. `network.c`/socket funcs: transport retries/errors.
-4. `openvasd/scans/scheduling.rs`: backlog requested scans, slow transitions.
+4. `ak-shumkard/scans/scheduling.rs`: backlog requested scans, slow transitions.
 5. SQLite: growth `results`, slow queries/status updates.
 
 ## 33.5 Практические меры снижения нагрузки
@@ -1203,15 +1203,15 @@
 
 | Задача | Модуль | Ключевые файлы |
 |---|---|---|
-| Запуск скана (C) | openvas runtime | `src/openvas.c`, `src/attack.c` |
+| Запуск скана (C) | ak-shumkar runtime | `src/ak-shumkar.c`, `src/attack.c` |
 | Планирование VT | plugin scheduler | `src/pluginscheduler.c`, `src/plugs_req.c` |
 | Запуск VT процессов | launcher | `src/pluginlaunch.c`, `src/nasl_plugins.c` |
 | NASL исполнение (C) | interpreter | `nasl/exec.c`, `nasl/nasl_init.c`, `nasl/nasl_scanner_glue.c` |
 | Feed update (C) | plugin loader | `src/pluginload.c`, `nasl/*.c` |
-| API daemon (Rust) | openvasd | `rust/src/openvasd/main.rs`, `openvasd/scans/*` |
-| Feed sync (Rust) | vts orchestrator | `openvasd/vts/orchestrator.rs`, `vts/sql.rs`, `vts/redis.rs` |
-| Scanner backend bridge | rust openvas | `rust/src/openvas/openvas.rs`, `openvas_redis.rs` |
-| Host progress/status | state controller | `openvasd/scans/state_change.rs` |
+| API daemon (Rust) | ak-shumkard | `rust/src/ak-shumkard/main.rs`, `ak-shumkard/scans/*` |
+| Feed sync (Rust) | vts orchestrator | `ak-shumkard/vts/orchestrator.rs`, `vts/sql.rs`, `vts/redis.rs` |
+| Scanner backend bridge | rust ak-shumkar | `rust/src/ak-shumkar/ak-shumkar.rs`, `ak-shumkar_redis.rs` |
+| Host progress/status | state controller | `ak-shumkard/scans/state_change.rs` |
 | UI | GSA | `gsa/src/index.tsx`, `gsa/src/web/App.tsx` |
 
 ---
@@ -1219,7 +1219,7 @@
 ## 35. Чек-лист ревью изменений (для разработчиков)
 
 Перед merge в scanner-контур:
-1. Проверено, какой режим затрагивается: `ospd`, `openvas`, `openvasd`.
+1. Проверено, какой режим затрагивается: `ospd`, `ak-shumkar`, `ak-shumkard`.
 2. Проверены state transitions (`stored/requested/running/...`).
 3. Проверено влияние на feed sync lock.
 4. Проверена совместимость с Redis/SQLite схемой.
@@ -1232,23 +1232,23 @@
 
 ## 36. Пошаговая логика сканирования: кто что делает, что отправляет и куда передает
 
-Ниже описан полный путь C‑контура (legacy) от запуска до завершения скана, включая alive‑detection и запуск VT. Если включен другой режим (`openvasd`/`ospd`), фактический старт отличается только уровнем управления, но внутри все равно упирается в эти же модули `openvas` + NASL.
+Ниже описан полный путь C‑контура (legacy) от запуска до завершения скана, включая alive‑detection и запуск VT. Если включен другой режим (`ak-shumkard`/`ospd`), фактический старт отличается только уровнем управления, но внутри все равно упирается в эти же модули `ak-shumkar` + NASL.
 
 ## 36.1 Старт процесса
 
-1. **`openvas` (CLI) получает `scan_id`**
-- Файл: `src/openvas.c`.
+1. **`ak-shumkar` (CLI) получает `scan_id`**
+- Файл: `src/ak-shumkar.c`.
 - Действия: парсит аргументы, включает логирование, подготавливает окружение.
 - Передача: сохраняет `scan_id` глобально (`scan_id.c`), переходит к `attack_network_init()`.
 
 2. **`attack_network_init()` готовит скан**
-- Файл: `src/openvas.c`.
+- Файл: `src/ak-shumkar.c`.
 - Действия:
   - Загружает prefs из конфигурации и дефолтов.
   - Инициализирует NVT cache (`plugins_cache_init`).
-  - Настраивает канал LSC (`openvasd_server` или MQTT).
-  - Подтягивает scan‑prefs из Redis (`overwrite_openvas_prefs_with_prefs_from_client`).
-- Передача: возвращает управление в `openvas`, затем вызывает `attack_network()`.
+  - Настраивает канал LSC (`ak-shumkard_server` или MQTT).
+  - Подтягивает scan‑prefs из Redis (`overwrite_ak-shumkar_prefs_with_prefs_from_client`).
+- Передача: возвращает управление в `ak-shumkar`, затем вызывает `attack_network()`.
 
 ## 36.2 Формирование цели и план VT
 
@@ -1299,7 +1299,7 @@ Boreas выполняет **alive test** с набором методов (по 
 - `test_alive_wait_timeout` — сколько ждать ответов после последнего пакета;
 - `alive_test_ports` — порт‑лист для TCP SYN/ACK alive‑test.
 
-Эти параметры документированы в `doc/man/openvas.8.in` и `doc/manual/openvas/openvas.md` и в рантайме приходят в `openvas` через prefs (`openvas.conf` и scan‑prefs из Redis).
+Эти параметры документированы в `doc/man/ak-shumkar.8.in` и `doc/manual/ak-shumkar/ak-shumkar.md` и в рантайме приходят в `ak-shumkar` через prefs (`ak-shumkar.conf` и scan‑prefs из Redis).
 
 #### C) Канал передачи результатов: очередь в main KB (Redis)
 - Основной поток `attack_network()` открывает соединение с main KB и затем читает результаты через API Boreas IO:
@@ -1454,7 +1454,7 @@ Alive‑detection “до скана” решает задачу фильтра
 
 ## 36.9 Передача задач между модулями (сводка)
 
-- `openvas.c` -> `attack.c` (start scan)
+- `ak-shumkar.c` -> `attack.c` (start scan)
 - `attack.c` -> `pluginscheduler.c` (выбор VT)
 - `attack.c` -> `pluginlaunch.c` (запуск VT)
 - `pluginlaunch.c` -> `nasl_plugins.c` (старт NASL)
@@ -1469,16 +1469,16 @@ Alive‑detection “до скана” решает задачу фильтра
 
 ### 36.10.1 Главные ключи уровня скана (main KB)
 
-Используются в `src/openvas.c`, `src/attack.c`, `misc/plugutils.c`:
+Используются в `src/ak-shumkar.c`, `src/attack.c`, `misc/plugutils.c`:
 - `internal/<scan_id>/scanprefs`
-  - список строк формата `pref_key|||pref_value`, которые до старта `openvas` кладет управляющая сторона (обычно `ospd-openvas` как OSPD клиент);
-  - считывается и применяется в `overwrite_openvas_prefs_with_prefs_from_client()` (см. `src/openvas.c`), затем очищается `kb_del_items()`.
+  - список строк формата `pref_key|||pref_value`, которые до старта `ak-shumkar` кладет управляющая сторона (обычно `ospd-ak-shumkar` как OSPD клиент);
+  - считывается и применяется в `overwrite_ak-shumkar_prefs_with_prefs_from_client()` (см. `src/ak-shumkar.c`), затем очищается `kb_del_items()`.
 - `internal/<scan_id>`
   - строковый статус скана;
   - после загрузки scanprefs выставляется `ready`;
-  - по завершению выставляется `finished` (см. `set_scan_status()` в `src/attack.c` и `send_message_to_client_and_finish_scan()` в `src/openvas.c`).
+  - по завершению выставляется `finished` (см. `set_scan_status()` в `src/attack.c` и `send_message_to_client_and_finish_scan()` в `src/ak-shumkar.c`).
 - `internal/ovas_pid`
-  - PID лидера process-group openvas, используется для `scan-stop` (stop‑сигнал посылается через `killpg(pid, SIGUSR1)`).
+  - PID лидера process-group ak-shumkar, используется для `scan-stop` (stop‑сигнал посылается через `killpg(pid, SIGUSR1)`).
 - `internal/status`
   - прогресс‑строка для клиента, форматы см. ниже (36.11).
 - `internal/results`
@@ -1506,13 +1506,13 @@ Alive‑detection “до скана” решает задачу фильтра
 
 ### 36.10.4 Формат scanprefs (`internal/<scan_id>/scanprefs`)
 
-Загрузка выполняется в `src/openvas.c`:
+Загрузка выполняется в `src/ak-shumkar.c`:
 - каждое значение из списка — строка `pref_key|||pref_value`;
 - `pref_key` часто имеет форму, совместимую с “NVT preference”:
   - `OID:pref_id:<type>:<human_name>` (пример: `1.3.6...:3:checkbox:Do an ICMP ping`);
 - для file‑prefs:
   - если третий компонент `:file...` и `pref_value` не пустой, то `pref_value` трактуется как base64;
-  - `openvas` генерирует UUID, сохраняет файл в `globals->files_translation` через `store_file()`, а в prefs кладет UUID вместо base64.
+  - `ak-shumkar` генерирует UUID, сохраняет файл в `globals->files_translation` через `store_file()`, а в prefs кладет UUID вместо base64.
 
 Дополнительно:
 - scanner‑only prefs (например те, что не должны задаваться клиентом) детектятся через `is_scanner_only_pref()` и игнорируются.
@@ -1578,7 +1578,7 @@ Alive‑detection “до скана” решает задачу фильтра
 
 Файл: `src/pluginlaunch.c`:
 - “жесткий потолок” параллельных VT‑процессов на хост: `MAX_PROCESSES = 32`.
-- мягкий потолок из настроек: `max_checks` (читает `get_max_checks_number()`, зависит от `openvas.conf`).
+- мягкий потолок из настроек: `max_checks` (читает `get_max_checks_number()`, зависит от `ak-shumkar.conf`).
 - если `max_checks >= MAX_PROCESSES`, код принудительно ограничит до `MAX_PROCESSES - 1`.
 
 ### 36.12.2 Таймауты VT и убийство процессов
@@ -1622,18 +1622,18 @@ Alive‑detection “до скана” решает задачу фильтра
 Файл: `src/attack.c`:
 - после получения package list / os release вызывается `run_table_driven_lsc(scan_id, ip, hostname, package_list, os_release)` из `misc/table_driven_lsc.c`.
 
-### 36.13.3 Два режима доставки Notus: через `openvasd_server` или через MQTT
+### 36.13.3 Два режима доставки Notus: через `ak-shumkard_server` или через MQTT
 
-Файл: `src/openvas.c` (`attack_network_init()`):
-- если в prefs задан `openvasd_server`:
-  - включается `openvasd_lsc_enabled=yes`;
-  - `run_table_driven_lsc()` пойдет “через openvasd” (режим RS Notus).
+Файл: `src/ak-shumkar.c` (`attack_network_init()`):
+- если в prefs задан `ak-shumkard_server`:
+  - включается `ak-shumkard_lsc_enabled=yes`;
+  - `run_table_driven_lsc()` пойдет “через ak-shumkard” (режим RS Notus).
 - иначе, если задан `mqtt_server_uri`:
   - выполняется `mqtt_init(...)` и выставляется `mqtt_enabled=yes`;
   - `run_table_driven_lsc()` пойдет через MQTT.
 
 Файл: `misc/table_driven_lsc.c`:
-- режим openvasd:
+- режим ak-shumkard:
   - вызывает `call_rs_notus(...)` и публикует ALARM/LOG в `internal/results`.
 - режим MQTT:
   - `mqtt_subscribe("scanner/status")`
@@ -1745,7 +1745,7 @@ Scheduler работает фазами (static `scheduler_phase`):
 ## 36.15 Процессы, IPC и управление жизненным циклом дочерних процессов
 
 В C‑контуре есть три уровня “родительства”:
-- main scan process (`openvas --scan-start`);
+- main scan process (`ak-shumkar --scan-start`);
 - host processes (по одному на сканируемый хост);
 - VT/NASL processes (по одному на запускаемый VT).
 
@@ -1810,17 +1810,17 @@ Scheduler работает фазами (static `scheduler_phase`):
   - это влияет на последующие HTTP-запросы.
 - `IPC_DT_LSC`:
   - выставляет “LSC ready” флаг;
-  - если `table_driven_lsc` включен и включен `mqtt_enabled` или `openvasd_lsc_enabled`, вызывает `call_lsc()` для текущего хоста.
+  - если `table_driven_lsc` включен и включен `mqtt_enabled` или `ak-shumkard_lsc_enabled`, вызывает `call_lsc()` для текущего хоста.
 
 ---
 
-## 36.16 OpenVAS IPC protocol (`ipc_openvas.*`): типы сообщений и кто их генерирует
+## 36.16 Ak-Shumkar IPC protocol (`ipc_ak-shumkar.*`): типы сообщений и кто их генерирует
 
-IPC‑сообщения — это JSON-объекты с полем `type` и полезной нагрузкой. Кодировка/декодировка реализована в `misc/ipc_openvas.c` (через json-glib).
+IPC‑сообщения — это JSON-объекты с полем `type` и полезной нагрузкой. Кодировка/декодировка реализована в `misc/ipc_ak-shumkar.c` (через json-glib).
 
 ### 36.16.1 Типы IPC сообщений
 
-Определено в [ipc_openvas.h](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/misc/ipc_openvas.h):
+Определено в [ipc_ak-shumkar.h](/home/malfade/Worl/cybersecurity/888000131/ak-shumkar-VM/misc/ipc_ak-shumkar.h):
 - `IPC_DT_HOSTNAME` (1): `{type, source, hostname}`
 - `IPC_DT_USER_AGENT` (2): `{type, user-agent}`
 - `IPC_DT_LSC` (4): `{type, data_ready}`
@@ -1870,7 +1870,7 @@ Consumer:
 
 ### 36.16.5 Где описан протокол
 
-Файл: `doc/manual/openvas/openvas_ipc_protocol.md` содержит референсные примеры форматов JSON и общий принцип “pipes + ipc_send/ipc_retrieve”.
+Файл: `doc/manual/ak-shumkar/ak-shumkar_ipc_protocol.md` содержит референсные примеры форматов JSON и общий принцип “pipes + ipc_send/ipc_retrieve”.
 
 ---
 
@@ -1904,7 +1904,7 @@ Consumer:
 - делает VT процесс leader’ом группы: `setpgid(0,0)` (упрощает убийство VT дерева);
 - сбрасывает/изолирует `nvticache` (`nvticache_reset`);
 - сбрасывает ссылки на KB (`kb_lnk_reset(kb)` и `kb_lnk_reset(get_main_kb())`);
-- устанавливает `setproctitle("openvas: testing <ip> (<script>)")`;
+- устанавливает `setproctitle("ak-shumkar: testing <ip> (<script>)")`;
 - (опционально) `drop_privileges`, если включено в prefs;
 - запускает NASL: `exec_nasl_script(args, nasl_mode)`.
 

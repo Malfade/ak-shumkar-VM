@@ -2,7 +2,7 @@
 **Дата:** 2026-03-16  
 **Автор:** Senior Security Architect (AI-assisted analysis)  
 **Версия:** 2.0 (дополненная)  
-**Стек:** Greenbone Community Edition — OpenVAS / openvasd / Notus / GSA
+**Стек:** Greenbone Community Edition — Ak-Shumkar / ak-shumkard / Notus / GSA
 
 ---
 
@@ -23,9 +23,9 @@ graph TB
     end
 
     subgraph Scanner_Layer
-        OSPD["ospd-openvas (Python OSP bridge)"]
-        OPENVASD["openvasd (Rust HTTP API :3000)"]
-        OPENVAS["openvas (C scanner engine)"]
+        OSPD["ospd-ak-shumkar (Python OSP bridge)"]
+        AK-SHUMKARD["ak-shumkard (Rust HTTP API :3000)"]
+        AK-SHUMKAR["ak-shumkar (C scanner engine)"]
     end
 
     subgraph Infrastructure
@@ -38,11 +38,11 @@ graph TB
     GVMD --> PG
     GVMD --> OSPD
     OSPD --> REDIS
-    OPENVASD --> OPENVAS
-    OPENVAS --> REDIS
-    OPENVAS --> OPENVASD
-    OPENVASD --> NOTUS
-    OPENVASD --> VT
+    AK-SHUMKARD --> AK-SHUMKAR
+    AK-SHUMKAR --> REDIS
+    AK-SHUMKAR --> AK-SHUMKARD
+    AK-SHUMKARD --> NOTUS
+    AK-SHUMKARD --> VT
 ```
 
 ### Docker-сервисы — полный стек (docker-compose.full.yml)
@@ -59,10 +59,10 @@ graph TB
 | `report-formats` | `community/report-formats` | Шаблоны отчётов |
 | `redis-server` | `community/redis-server` | Knowledge Base — IPC-шина |
 | `pg-gvm` | `community/pg-gvm:stable` | PostgreSQL для gvmd |
-| `configure-openvas` | `community/openvas-scanner:stable` | Генерация openvas.conf |
-| `openvas` | `community/openvas-scanner:stable` | Лог-вьюер (tail -f) |
-| `ospd-openvas` | `community/ospd-openvas:stable` | Python OSP-bridge → openvas |
-| `openvasd` | `openvasd-local` (локальный build) | Rust REST API (:80), VT-кэш, Notus |
+| `configure-ak-shumkar` | `community/ak-shumkar-scanner:stable` | Генерация ak-shumkar.conf |
+| `ak-shumkar` | `community/ak-shumkar-scanner:stable` | Лог-вьюер (tail -f) |
+| `ospd-ak-shumkar` | `community/ospd-ak-shumkar:stable` | Python OSP-bridge → ak-shumkar |
+| `ak-shumkard` | `ak-shumkard-local` (локальный build) | Rust REST API (:80), VT-кэш, Notus |
 | `gvmd` | `community/gvmd:stable` | Менеджер задач, SCAP/CERT, PostgreSQL |
 | `gsad` | `community/gsad:stable` | HTTP API proxy для GSA |
 | `gsa` | `nginx:alpine` | Nginx → React SPA (:9393) |
@@ -77,16 +77,16 @@ GSA поддерживает **8 типов сканеров**:
 
 | Тип | Значение | Описание |
 |---|---|---|
-| OpenVAS Scanner | `2` | Классический C-сканер через ospd-openvas |
+| Ak-Shumkar Scanner | `2` | Классический C-сканер через ospd-ak-shumkar |
 | CVE Scanner | `3` | Сканер на базе CPE/CVE сопоставления (без сетевых проб) |
 | Greenbone Sensor | `5` | Удалённый сенсор (распределённое сканирование) |
-| OpenVASD Scanner | `6` | Новый Rust-сканер (REST API) |
+| Ak-ShumkarD Scanner | `6` | Новый Rust-сканер (REST API) |
 | Agent Controller | `7` | Управление агентами на хостах |
-| OpenVASD Sensor | `8` | Удалённый OpenVASD сенсор |
+| Ak-ShumkarD Sensor | `8` | Удалённый Ak-ShumkarD сенсор |
 | Agent Sensor | `9` | Удалённый агентный сенсор |
 | Container Image Scanner | `10` | Сканер контейнерных образов |
 
-> ⚠️ CVE Scanner и OpenVASD Scanner не клонируются и не редактируются через UI (hardcoded в `scanner.ts`).
+> ⚠️ CVE Scanner и Ak-ShumkarD Scanner не клонируются и не редактируются через UI (hardcoded в `scanner.ts`).
 
 ---
 
@@ -94,7 +94,7 @@ GSA поддерживает **8 типов сканеров**:
 
 ### 3.1 NASL-плагины (Network Vulnerability Tests)
 
-**Расположение:** `/var/lib/openvas/plugins/*.nasl`  
+**Расположение:** `/var/lib/ak-shumkar/plugins/*.nasl`  
 **Количество:** тысячи (Feed release 24.10)  
 **Формат:** NASL (Nessus Attack Scripting Language)
 
@@ -121,7 +121,7 @@ pluginload.c → collect_nvts(folder) → рекурсивный обход ди
 | **Пакеты** | `forge_ip_packet`, `forge_tcp_packet`, `forge_udp_packet`, `send_packet` |
 | **TLS/Certs** | `cert_open`, `cert_query`, GNUTLS-функции |
 | **Kerberos** | `okrb5_gss_init_context`, `okrb5_find_kdc` |
-| **Сканнеры** | `plugin_run_synscan`, `plugin_run_openvas_tcp_scanner` |
+| **Сканнеры** | `plugin_run_synscan`, `plugin_run_ak-shumkar_tcp_scanner` |
 
 **Встроенные порт-сканеры:**
 
@@ -133,7 +133,7 @@ pluginload.c → collect_nvts(folder) → рекурсивный обход ди
    - Обработка ретраев для неответивших портов
    - Требует `CAP_NET_RAW`
 
-2. **TCP Connect Scanner** (`nasl_builtin_openvas_tcp_scanner.c`):
+2. **TCP Connect Scanner** (`nasl_builtin_ak-shumkar_tcp_scanner.c`):
    - Connect-scan через `connect()`: надёжнее, но медленнее SYN
    - **`GRAB_MAX_SOCK_SAFE = 128`** — максимум параллельных TCP-соединений
    - **`MAX_PASS_NB = 16`** — максимум проходов через портовый диапазон
@@ -158,13 +158,13 @@ SSH-плагин (GATHER_INFO) → ssh/login/release_notus + ssh/login/package_l
     → Redis KB
         → call_lsc(args, ip_str) в attack.c
             → run_table_driven_lsc() в table_driven_lsc.c
-                → HTTP POST openvasd:3000/notus (через libcurl)
+                → HTTP POST ak-shumkard:3000/notus (через libcurl)
                     → Notus::scan(os, packages) в Rust
                         → parse packages → compare with VTs → return vulnerable
 ```
 
 **Каналы доставки:**
-- `openvasd_server = http://openvasd:3000` — **основной** (curl → HTTP)
+- `ak-shumkard_server = http://ak-shumkard:3000` — **основной** (curl → HTTP)
 - `mqtt_server_uri` — **устаревший** (MQTT pub/sub)
 
 **Нюансы в `table_driven_lsc.c`:**
@@ -211,27 +211,27 @@ CVE Scanner (тип `3`) использует эти данные для соп�
                         │   5. gvmd → записывает prefs в Redis:
                         │      internal/<scan_id>/scanprefs
                         │           │
-                        │   6. gvmd → ospd-openvas (unix socket, OSP XML)
-                        │      ИЛИ → openvasd REST API (POST /scans)
+                        │   6. gvmd → ospd-ak-shumkar (unix socket, OSP XML)
+                        │      ИЛИ → ak-shumkard REST API (POST /scans)
                         │           │
-                        │   7. ospd-openvas / openvasd → fork:
-                        │      openvas --scan-start <scan_id>
+                        │   7. ospd-ak-shumkar / ak-shumkard → fork:
+                        │      ak-shumkar --scan-start <scan_id>
                         │           │
                         ▼           ▼
 ```
 
-### 4.2 Внутренний цикл openvas (C-процесс)
+### 4.2 Внутренний цикл ak-shumkar (C-процесс)
 
 ```c
-// openvas.c → openvas() main entry
+// ak-shumkar.c → ak-shumkar() main entry
 1. setproctitle / gcrypt_init / parse args
 2. attack_network_init(globals, config_file)
-   ├── set_default_openvas_prefs()
-   ├── prefs_config(config_file) — чтение openvas.conf
+   ├── set_default_ak-shumkar_prefs()
+   ├── prefs_config(config_file) — чтение ak-shumkar.conf
    ├── plugins_cache_init() — init nvticache в Redis
-   ├── Init Notus: openvasd_server ИЛИ mqtt_server_uri
+   ├── Init Notus: ak-shumkard_server ИЛИ mqtt_server_uri
    ├── init_signal_handlers() — SIGTERM, SIGINT, SIGCHLD
-   └── overwrite_openvas_prefs_with_prefs_from_client()
+   └── overwrite_ak-shumkar_prefs_with_prefs_from_client()
        — чтение prefs из Redis KB
 3. attack_network(globals) — основной цикл
 ```
@@ -303,10 +303,10 @@ update_running_processes() →
     - heartbeat: check_host_still_alive() при max_nvt_timeouts
 ```
 
-### 4.5 IPC: openvas → parent process
+### 4.5 IPC: ak-shumkar → parent process
 
 ```c
-// ipc_openvas.c
+// ipc_ak-shumkar.c
 enum ipc_data_type {
     IPC_DT_NO_DATA,
     IPC_DT_ERROR,
@@ -318,7 +318,7 @@ enum ipc_data_type {
 
 Дочерние NASL-процессы общаются с родительским через pipe JSON-сообщения. Родитель в `read_ipc()` обрабатывает: добавление vhosts, обновление User-Agent, сигнал готовности LSC.
 
-### 4.6 Rust ScanRunner (openvasd)
+### 4.6 Rust ScanRunner (ak-shumkard)
 
 ```rust
 // scan_runner.rs
@@ -362,7 +362,7 @@ VTRunner::run() →
 
 ### 5.2 Rust ScanRunner — последовательный unfold
 
-В openvasd VT запускаются строго последовательно через `stream::unfold` — **один VT за раз**. Это гарантирует соблюдение зависимостей, но убивает параллелизм.
+В ak-shumkard VT запускаются строго последовательно через `stream::unfold` — **один VT за раз**. Это гарантирует соблюдение зависимостей, но убивает параллелизм.
 
 ### 5.3 max_checks=10 при тысячах VT
 
@@ -443,11 +443,11 @@ Redis доступен через unix socket без пароля. Любой п
 - Модифицировать результаты сканирования
 - Инжектировать ложные результаты через `internal/results`
 
-### 6.2 openvasd — `privileged: true` (CRITICAL)
+### 6.2 ak-shumkard — `privileged: true` (CRITICAL)
 
 В `compose/base.yaml`:
 ```yaml
-openvasd:
+ak-shumkard:
   privileged: true  # для setcap cap_net_raw,cap_net_admin
 ```
 Замена:
@@ -459,10 +459,10 @@ security_opt:
   - seccomp=unconfined  # если нужно для raw sockets
 ```
 
-### 6.3 ospd-openvas — `seccomp=unconfined + apparmor=unconfined` (HIGH)
+### 6.3 ospd-ak-shumkar — `seccomp=unconfined + apparmor=unconfined` (HIGH)
 
 ```yaml
-ospd-openvas:
+ospd-ak-shumkar:
   security_opt:
     - seccomp=unconfined
     - apparmor=unconfined
@@ -472,8 +472,8 @@ ospd-openvas:
 ### 6.4 HTTP (не HTTPS) для LSC-данных (HIGH)
 
 ```
-openvasd_server = http://openvasd:3000   # в base.yaml
-openvasd_server = http://openvasd:80     # в full.yml
+ak-shumkard_server = http://ak-shumkard:3000   # в base.yaml
+ak-shumkard_server = http://ak-shumkard:80     # в full.yml
 ```
 Пакетные списки хостов и результаты Notus передаются в открытом виде по Docker-сети.
 
@@ -521,9 +521,9 @@ GSA API слушает на HTTP без TLS. Любой в Docker-сети ви�
 ```
 ┌─────────────────── FEED SOURCES (Docker Init Containers) ──────────────────┐
 │                                                                             │
-│  vulnerability-tests → vt_data_vol (/var/lib/openvas/plugins/*.nasl)        │
+│  vulnerability-tests → vt_data_vol (/var/lib/ak-shumkar/plugins/*.nasl)        │
 │  notus-data          → notus_data_vol (/var/lib/notus/advisories/*.json)    │
-│  gpg-data            → gpg_data_vol (/etc/openvas/gnupg/)                  │
+│  gpg-data            → gpg_data_vol (/etc/ak-shumkar/gnupg/)                  │
 │  scap-data           → scap_data_vol (/var/lib/gvm/scap-data/)             │
 │  cert-bund-data      → cert_data_vol (/var/lib/gvm/cert-data/)             │
 │  dfn-cert-data       → cert_data_vol                                       │
@@ -534,7 +534,7 @@ GSA API слушает на HTTP без TLS. Любой в Docker-сети ви�
                     ┌───────────────┼────────────────┐
                     ▼               ▼                ▼
             ┌──────────────┐  ┌──────────┐  ┌──────────────┐
-            │   openvasd   │  │   gvmd   │  │ ospd-openvas │
+            │   ak-shumkard   │  │   gvmd   │  │ ospd-ak-shumkar │
             │  (Rust :3000)│  │(Manager) │  │   (Python)   │
             └──────┬───────┘  └────┬─────┘  └──────┬───────┘
                    │               │               │
@@ -559,7 +559,7 @@ GSA API слушает на HTTP без TLS. Любой в Docker-сети ви�
             └──────────────┬───────────────────────────────┘
                            │
                     ┌──────▼──────┐
-                    │   openvas   │
+                    │   ak-shumkar   │
                     │  (C engine) │
                     │  fork()     │──→ NASL plugin [pid]
                     │  fork()     │──→ NASL plugin [pid]
@@ -606,7 +606,7 @@ GSA API слушает на HTTP без TLS. Любой в Docker-сети ви�
 | `max_vts_timeouts` | не задан | Установить 10-20 (early host dead detection) |
 | VT-набор | full | Ограниченный scan config (только нужные семейства) |
 | Alive detection | для всей подсети | Точный CIDR, avoid /8-/16 |
-| `OPENVAS_LOG_LEVEL` | 64 (INFO) | 16 (WARNING) в production |
+| `AK-SHUMKAR_LOG_LEVEL` | 64 (INFO) | 16 (WARNING) в production |
 
 ### 9.2 Безопасность
 
@@ -632,8 +632,8 @@ GSA API слушает на HTTP без TLS. Любой в Docker-сети ви�
 ## 10. Выводы
 
 1. **3 источника уязвимостей**: NASL VTs (сетевые проверки), Notus/Skiron (пакетные LSC), SCAP/CERT (CVE-сопоставление)
-2. **8 типов сканеров**: от классического OpenVAS до Container Image Scanner и Agent Controller
-3. **Оркестратор**: gvmd → ospd-openvas/openvasd → openvas (fork per scan) → NASL plugins (fork per VT)
+2. **8 типов сканеров**: от классического Ak-Shumkar до Container Image Scanner и Agent Controller
+3. **Оркестратор**: gvmd → ospd-ak-shumkar/ak-shumkard → ak-shumkar (fork per scan) → NASL plugins (fork per VT)
 4. **Планировщик**: строго 5-фазовый, причём ACT_SCANNER, KILL_HOST, FLOOD — всегда однопоточные
 5. **Rust ScanRunner**: VT выполняются последовательно через `stream::unfold`
 6. **12 причин медленного сканирования**: от архитектуры (фазовый планировщик, 128-socket limit) до инфраструктуры (Redis как IPC, VT-кэш cold start)
@@ -644,7 +644,7 @@ GSA API слушает на HTTP без TLS. Любой в Docker-сети ви�
 
 # 11. Upstream источники уязвимостей (глобальный pipeline)
 
-OpenVAS не генерирует CVE самостоятельно. Основные источники данных:
+Ak-Shumkar не генерирует CVE самостоятельно. Основные источники данных:
 
 - National Vulnerability Database (NVD)
 - MITRE CVE Program
@@ -712,7 +712,7 @@ apache_detect.nasl
 ↓  
 apache_cve_2021_xxxx.nasl
 
-Именно из‑за этих зависимостей планировщик OpenVAS работает фазами.
+Именно из‑за этих зависимостей планировщик Ak-Shumkar работает фазами.
 
 ---
 
@@ -743,7 +743,7 @@ OID используется для:
 
 # 15. Методы детекции уязвимостей
 
-OpenVAS использует несколько методов обнаружения.
+Ak-Shumkar использует несколько методов обнаружения.
 
 ## 1. Banner Detection
 
@@ -827,7 +827,7 @@ NASL → exec → RCE на сканирующей машине.
 - подменить результаты
 - пометить хост как dead/alive
 
-## 4. openvasd API abuse
+## 4. ak-shumkard API abuse
 
 Endpoints:
 
@@ -867,7 +867,7 @@ POST /notus
 
 
 
-Где OpenVAS реально слаб
+Где Ak-Shumkar реально слаб
 
 Если вы хотите улучшать его, смотрите сюда:
 

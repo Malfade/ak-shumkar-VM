@@ -255,7 +255,7 @@ instantiated once for the [GSA application](./src/web/App.tsx#L29)
 | [severityRating](#severityrating)                                   | `'CVSSv2'` or `'CVSSv3'`   | `'CVSSv3'`                                                                    | -                         | x                       |
 | [vendorVersion](#vendorversion)                                     | String                     | undefined                                                                     | -                         | x                       |
 | [vendorLabel](#vendorlabel)                                         | String                     | undefined                                                                     | -                         | x                       |
-| [vendorTitle](#vendortitle)                                         | String                     | OPENVAS                                                                       | x                         | x                       |
+| [vendorTitle](#vendortitle)                                         | String                     | AK-SHUMKAR                                                                       | x                         | x                       |
 
 #### vendorVersion
 

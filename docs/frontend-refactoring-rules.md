@@ -199,12 +199,12 @@ Browser
        └─ /gmp, /api/*  → proxy → gsad (:9392)
                                └─ GMP socket → gvmd
                                                 └─ PostgreSQL
-                                                └─ ospd-openvas
-                                                      └─ openvasd (Rust)
+                                                └─ ospd-ak-shumkar
+                                                      └─ ak-shumkard (Rust)
                                                            └─ Redis
 ```
 
-Фронтенд **никогда** не общается с `gvmd`, `openvasd`, или `ospd-openvas` напрямую. Только через `gsad`.
+Фронтенд **никогда** не общается с `gvmd`, `ak-shumkard`, или `ospd-ak-shumkar` напрямую. Только через `gsad`.
 
 ---
 

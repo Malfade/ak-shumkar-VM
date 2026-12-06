@@ -11,7 +11,7 @@
 ## 1. Что такое GSA и его роль в экосистеме
 
 **Greenbone Security Assistant (GSA)** — это полноценный веб-интерфейс для управления системой сканирования уязвимостей.  
-GSA является **фронтендом для GVM (Greenbone Vulnerability Manager)**, который в свою очередь управляет `openvasd` (движком сканера).
+GSA является **фронтендом для GVM (Greenbone Vulnerability Manager)**, который в свою очередь управляет `ak-shumkard` (движком сканера).
 
 ### Схема взаимодействия компонентов
 
@@ -28,13 +28,13 @@ GSA является **фронтендом для GVM (Greenbone Vulnerability 
 [gvmd — GVM Daemon]    ← управляет сканами через планировщик
     │  (OSP-сокет или REST API)
     ▼
-[openvasd / ospd-openvas]    ← тот самый движок в ak-shumkar-VM
+[ak-shumkard / ospd-ak-shumkar]    ← тот самый движок в ak-shumkar-VM
     │
     ▼
 [NASL-скрипты + OV Feed]
 ```
 
-> **Ключевой момент**: GSA общается с `gsad` по HTTP, `gsad` выступает прокси, транслируя запросы в GMP-протокол (XML over Unix socket). GSA **не** общается напрямую с `openvasd` REST API из этого репозитория.
+> **Ключевой момент**: GSA общается с `gsad` по HTTP, `gsad` выступает прокси, транслируя запросы в GMP-протокол (XML over Unix socket). GSA **не** общается напрямую с `ak-shumkard` REST API из этого репозитория.
 
 ---
 

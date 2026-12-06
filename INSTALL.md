@@ -1,11 +1,11 @@
-INSTALLATION INSTRUCTIONS FOR OPENVAS
+INSTALLATION INSTRUCTIONS FOR AK-SHUMKAR
 =====================================
 
 Please note: The reference system used by most of the developers is Debian
 Stable. The build might fail on any other system. Also, it is
 necessary to install dependent development packages.
 
-Prerequisites for openvas
+Prerequisites for ak-shumkar
 -------------------------
 
 Prerequisites:
@@ -39,7 +39,7 @@ Prerequisites for building tests:
 * libasan (optional, for building tests)
 
 Recommended to have WMI support:
-* openvas-smb >= 1.0.1
+* ak-shumkar-smb >= 1.0.1
 
 Recommended for extended Windows support (e.g. automatically start the remote registry service):
 * impacket-wmiexec of python-impacket >= 0.9.15 found within your PATH
@@ -63,7 +63,7 @@ Install prerequisites on Debian GNU/Linux 'Bullseye' 11:
  
 
 
-Compiling openvas
+Compiling ak-shumkar
 -----------------
 
 If you have installed required libraries to a non-standard location, remember to
@@ -93,8 +93,8 @@ Other cmake variables need to be adjusted as well if you want to have all files 
 | ---------------------- | :---------------------------------- |
 | SYSCONFDIR             | `/etc`                              |
 | LOCALSTATEDIR          | `/var`                              |
-| OPENVAS_FEED_LOCK_PATH | `/var/lib/openvas/feed-update.lock` |
-| OPENVAS_RUN_DIR        | `/run/ospd`                         |
+| AK-SHUMKAR_FEED_LOCK_PATH | `/var/lib/ak-shumkar/feed-update.lock` |
+| AK-SHUMKAR_RUN_DIR        | `/run/ospd`                         |
 
 Thereafter, the following commands are useful:
 
@@ -129,29 +129,29 @@ all compiler warnings, it may lead the build process to abort on your system.
 
 Should you notice error messages causing your build process to abort, do not
 hesitate to contact the developers by creating a
-[new issue report](https://github.com/greenbone/openvas/issues/new).
+[new issue report](https://github.com/greenbone/ak-shumkar/issues/new).
 Don't forget to include the name and version of your compiler and distribution in your
 message.
 
 
-Setting up openvas
+Setting up ak-shumkar
 ------------------
 
-Setting up an openvas requires the following steps:
+Setting up an ak-shumkar requires the following steps:
 
 1. (optional) You may decide to change the default scanner preferences
-   by setting them in the file `/etc/openvas/openvas.conf` or `<SYSCONFDIR>/openvas/openvas.conf`
+   by setting them in the file `/etc/ak-shumkar/ak-shumkar.conf` or `<SYSCONFDIR>/ak-shumkar/ak-shumkar.conf`
    when `SYSCONFDIR` was set via the `cmake` call. If that file does
    not exist (default), then the default settings are used. You can view
-   them with `openvas -s`. The output of that command is a valid configuration
-   file. The man page (`man openvas`) provides details about the available
+   them with `ak-shumkar -s`. The output of that command is a valid configuration
+   file. The man page (`man ak-shumkar`) provides details about the available
    settings, among these opportunities to restrict access of scanner regarding
    scan targets and interfaces.
 
 2. In order to run vulnerability scans, you will need a collection of Network
-   Vulnerability Tests (NVTs) that can be run by openvas. Initially,
+   Vulnerability Tests (NVTs) that can be run by ak-shumkar. Initially,
    your NVT collection will be empty. It is recommended that you synchronize
-   with an NVT feed service before starting openvas for the first time.
+   with an NVT feed service before starting ak-shumkar for the first time.
 
    Use [greenbone-feed-sync](https://github.com/greenbone/greenbone-feed-sync/)
    to synchronize the feed. It can be used to synchronize with the community feed,
@@ -168,39 +168,39 @@ Setting up an openvas requires the following steps:
    to use systemd.
 
    ```bash
-   sudo cp config/redis-openvas.conf /etc/redis/
-   sudo chown redis:redis /etc/redis/redis-openvas.conf
-   sudo echo "db_address = /run/redis-openvas/redis.sock" > /etc/openvas/openvas.conf # Or append to <SYSCONFDIR>/openvas/openvas.conf when SYSCONFDIR was set via the cmake call.
-   sudo systemctl start redis-server@openvas.service
+   sudo cp config/redis-ak-shumkar.conf /etc/redis/
+   sudo chown redis:redis /etc/redis/redis-ak-shumkar.conf
+   sudo echo "db_address = /run/redis-ak-shumkar/redis.sock" > /etc/ak-shumkar/ak-shumkar.conf # Or append to <SYSCONFDIR>/ak-shumkar/ak-shumkar.conf when SYSCONFDIR was set via the cmake call.
+   sudo systemctl start redis-server@ak-shumkar.service
    ```
 
 4. The Greenbone Vulnerability Management service (`gvmd`) acts as OSP client
-   to connect to and control scanners. openvas does not act as a OSP service -
-   you need the `OSPD-OpenVAS` module for this. The actual user interfaces (for
+   to connect to and control scanners. ak-shumkar does not act as a OSP service -
+   you need the `OSPD-Ak-Shumkar` module for this. The actual user interfaces (for
    example GSA or GVM-Tools) will only interact with `gvmd` and/or
-   `ospd-openvas`, not the scanner. You can launch openvas to upload the
+   `ospd-ak-shumkar`, not the scanner. You can launch ak-shumkar to upload the
    plugins in redis using the following command:
 
-       openvas -u
+       ak-shumkar -u
 
-   but `ospd-openvas` will do the update automatically.
+   but `ospd-ak-shumkar` will do the update automatically.
 
-5. Please note that although you can run `openvas` as a user without elevated
-   privileges, it is recommended that you start `openvas` as `root` since a
+5. Please note that although you can run `ak-shumkar` as a user without elevated
+   privileges, it is recommended that you start `ak-shumkar` as `root` since a
    number of Network Vulnerability Tests (NVTs) require root privileges to
-   perform certain operations like packet forgery. If you run `openvas` as
+   perform certain operations like packet forgery. If you run `ak-shumkar` as
    a user without permission to perform these operations, your scan results
    are likely to be incomplete.
 
-   As `openvas` will be launched from an `ospd-openvas` process with sudo,
+   As `ak-shumkar` will be launched from an `ospd-ak-shumkar` process with sudo,
    the next configuration is required in the sudoers file:
 
        sudo visudo
 
-   add this line to allow the user running `ospd-openvas`, to launch `openvas`
+   add this line to allow the user running `ospd-ak-shumkar`, to launch `ak-shumkar`
    with root permissions
 
-       <user> ALL = NOPASSWD: <install prefix>/sbin/openvas
+       <user> ALL = NOPASSWD: <install prefix>/sbin/ak-shumkar
 
    If you set an install prefix, you have to update the path in the sudoers
    file too:
@@ -213,32 +213,32 @@ Logging Configuration
 
 If you encounter problems, by default the scanner writes logs to the file
 
-    /var/log/gvm/openvas.log
+    /var/log/gvm/ak-shumkar.log
 
 When `LOCALSTATEDIR` was set via the `cmake` call the scanner writes logs to the file
 
-    <LOCALSTATEDIR>/log/gvm/openvas.log
+    <LOCALSTATEDIR>/log/gvm/ak-shumkar.log
 
 It may contain useful information.The exact location of this file may differ
 depending on your distribution and installation method. Please have this file
 ready when contacting the GVM developers via the Greenbone Community Portal
-or submitting bug reports at <https://github.com/greenbone/openvas/issues> as
+or submitting bug reports at <https://github.com/greenbone/ak-shumkar/issues> as
 they may help to pinpoint the source of your issue.
 
 Logging is configured via the file at default location
 
-    /etc/openvas/openvas_log.conf
+    /etc/ak-shumkar/ak-shumkar_log.conf
 
 When `SYSCONFDIR` was set via the `cmake` call the file is located at
 
-    <SYSCONFDIR>/openvas/openvas_log.conf
+    <SYSCONFDIR>/ak-shumkar/ak-shumkar_log.conf
 
 The configuration is divided into domains like this one
 
     [sd   main]
     prepend=%t %p
     prepend_time_format=%Y-%m-%d %Hh%M.%S %Z
-    file=/var/log/gvm/openvas.log
+    file=/var/log/gvm/ak-shumkar.log
     level=128
 
 The `level` field controls the amount of logging that is written.
