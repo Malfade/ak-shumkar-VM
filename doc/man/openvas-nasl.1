@@ -1,11 +1,11 @@
-.TH NASL 1 "February 2021" "Greenbone Vulnerability Management" "NASL Attack Scripting Language"
+.TH NASL 1 "February 2021" "Ak-Shumkar Vulnerability Management" "NASL Attack Scripting Language"
 .SH NAME
-openvas-nasl \- NASL Attack Scripting Language
+ak-shumkar-nasl \- NASL Attack Scripting Language
 .SH SYNOPSIS
-.B openvas-nasl
+.B ak-shumkar-nasl
 .I <[-Vh] [-T tracefile] [-s] [-t target] [-c config_file] [-d] [-sX] > files...
 .SH DESCRIPTION
-.BR openvas-nasl
+.BR ak-shumkar-nasl
 executes a set of NASL scripts against a given target host. It can 
 also be used to determine if a NASL script has any syntax errors by running
 it in parse (\fB-p\fR) or lint (\fB-L\fR) mode.
@@ -32,7 +32,7 @@ connections.
 
 .TP
 .B \-s
-Sets the return value of safe_checks() to 1. (See the OpenVAS Scanner documentation to know
+Sets the return value of safe_checks() to 1. (See the Ak-Shumkar Scanner documentation to know
 what the safe checks are) Implies \-B.
 
 .TP
@@ -64,15 +64,15 @@ Output debug information to stderr.
 
 .TP
 .B \-r port-range
-This is the default range of ports that the scanner plugins will probe. The syntax of this option is flexible, it can be a single range ("1-1500"), several ports ("21,23,80"), several ranges of ports ("1-1500,32000-33000"). Note that you can specify UDP and TCP ports by prefixing each range by T or U. For instance, the following range will make openvas scan UDP ports 1 to 1024 and TCP ports 1 to 65535 : "T:1-65535,U:1-1024".
+This is the default range of ports that the scanner plugins will probe. The syntax of this option is flexible, it can be a single range ("1-1500"), several ports ("21,23,80"), several ranges of ports ("1-1500,32000-33000"). Note that you can specify UDP and TCP ports by prefixing each range by T or U. For instance, the following range will make ak-shumkar scan UDP ports 1 to 1024 and TCP ports 1 to 65535 : "T:1-65535,U:1-1024".
 
 .TP
 .B \-k key=value
 Set KB key to value. Can be used multiple times.
 
 .SH SEE ALSO
-.BR openvas (8),
-.BR openvas-nasl-lint (1)
+.BR ak-shumkar (8),
+.BR ak-shumkar-nasl-lint (1)
 .SH HISTORY
 NASL comes from a private project called 'pkt_forge', which was written in late 1998 by Renaud Deraison and which was an interactive shell to forge and send raw IP packets (this pre-dates Perl's Net::RawIP by a couple of weeks). It was then extended to do a wide range of network-related operations and integrated into the scanner as 'NASL'. 
 

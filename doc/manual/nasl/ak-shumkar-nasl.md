@@ -1,17 +1,17 @@
-# openvas-nasl
+# ak-shumkar-nasl
 
 ## NAME
 
-openvas-nasl - NASL Attack Scripting Language
+ak-shumkar-nasl - NASL Attack Scripting Language
 
 ## SYNOPSIS
 
-**openvas-nasl** *\<\[-Vh\] \[-T tracefile\] \[-s\] \[-t target\] \[-c
+**ak-shumkar-nasl** *\<\[-Vh\] \[-T tracefile\] \[-s\] \[-t target\] \[-c
 config_file\] \[-d\] \[-sX\] \> files\...*
 
 ## DESCRIPTION
 
-**openvas-nasl** executes a set of NASL scripts against a given target
+**ak-shumkar-nasl** executes a set of NASL scripts against a given target
 host. It can also be used to determine if a NASL script has any syntax
 errors by running it in parse (**-p**) or lint (**-L**) mode.
 
@@ -35,7 +35,7 @@ errors by running it in parse (**-p**) or lint (**-L**) mode.
 
 **-s**
 
-:   Sets the return value of safe_checks() to 1. (See the OpenVAS
+:   Sets the return value of safe_checks() to 1. (See the Ak-Shumkar
     Scanner documentation to know what the safe checks are) Implies -B.
 
 **-D**
@@ -73,7 +73,7 @@ errors by running it in parse (**-p**) or lint (**-L**) mode.
     range (\"1-1500\"), several ports (\"21,23,80\"), several ranges of
     ports (\"1-1500,32000-33000\"). Note that you can specify UDP and
     TCP ports by prefixing each range by T or U. For instance, the
-    following range will make openvas scan UDP ports 1 to 1024 and TCP
+    following range will make ak-shumkar scan UDP ports 1 to 1024 and TCP
     ports 1 to 65535 : \"T:1-65535,U:1-1024\".
 
 **-k key=value**
@@ -82,7 +82,7 @@ errors by running it in parse (**-p**) or lint (**-L**) mode.
 
 ## SEE ALSO
 
-**[openvas(1)](../openvas/openvas.md)**, **[openvas-nasl-lint(1)](openvas-nasl-lint.md)**
+**[ak-shumkar(1)](../ak-shumkar/ak-shumkar.md)**, **[ak-shumkar-nasl-lint(1)](ak-shumkar-nasl-lint.md)**
 
 ## HISTORY
 

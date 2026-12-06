@@ -2,7 +2,7 @@
 
 ## NAME
 
-**fread** - read a whole file on the openvas-scanner host
+**fread** - read a whole file on the ak-shumkar-scanner host
 
 ## SYNOPSIS
 
@@ -12,7 +12,7 @@
 
 ## DESCRIPTION
 
-This function is used to read a whole file in one go on the openvas-scanner host. It is not necessary to open/close a file descriptor.
+This function is used to read a whole file in one go on the ak-shumkar-scanner host. It is not necessary to open/close a file descriptor.
 
 The first positional argument is of type *string* and is the path to the file.
 

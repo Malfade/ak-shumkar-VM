@@ -29,7 +29,7 @@ In case of error, all those functions returns a value that can be interpreted as
 - **[open_sock_udp](open_sock_udp.md)** - opens a UDP socket to the target host.
 - **[recv_line](recv_line.md)** - receives data from a TCP or UDP socket.
 - **[recv](recv.md)** - receives data from a TCP or UDP socket.
-- **[scanner_add_port](scanner_add_port.md)** - declares an open port to openvas-scanner.
+- **[scanner_add_port](scanner_add_port.md)** - declares an open port to ak-shumkar-scanner.
 - **[scanner_get_port](scanner_get_port.md)** - walks through the list of open ports
 - **[send](send.md)** - sends data on a socket
 - **[start_denial](start_denial.md)** - initializes some internal data structure for end_denial

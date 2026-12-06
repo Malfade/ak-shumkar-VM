@@ -1,6 +1,6 @@
-# OpenVAS IPC Protocol
+# Ak-Shumkar IPC Protocol
 
-This protocol allows the communication between parent and child process in the openvas-scanner. The information is sent in json format.
+This protocol allows the communication between parent and child process in the ak-shumkar-scanner. The information is sent in json format.
 
 ## Data Handling
 The data to be sent/retrive is stored inside a structure whit two fields: `data_type` and an `union` of different data members
@@ -111,7 +111,7 @@ The following code shows how to use the different functions for ipc communicatio
 
 ``` c
 #include <stdio.h>
-#include <openvas/misc/ipc_openvas.h>
+#include <ak-shumkar/misc/ipc_ak-shumkar.h>
 
 int
 main(int argc, char **argv)

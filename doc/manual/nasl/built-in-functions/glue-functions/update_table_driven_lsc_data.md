@@ -2,7 +2,7 @@
 
 ## NAME
 
-**update_table_driven_lsc_data** - Set information, so that openvas can start a table driven lsc
+**update_table_driven_lsc_data** - Set information, so that ak-shumkar can start a table driven lsc
 
 ## SYNOPSIS
 

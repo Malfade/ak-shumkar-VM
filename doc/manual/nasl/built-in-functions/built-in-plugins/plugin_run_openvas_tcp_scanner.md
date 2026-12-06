@@ -2,7 +2,7 @@
 
 ## NAME
 
-**plugin_run_openvas_tcp_scanner** - openvas-scanner built-in port scanner
+**plugin_run_openvas_tcp_scanner** - ak-shumkar-scanner built-in port scanner
 
 ## SYNOPSIS
 

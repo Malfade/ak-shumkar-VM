@@ -2,7 +2,7 @@
 
 ## NAME
 
-**scanner_add_port** - declares an open port to openvas-scanner.
+**scanner_add_port** - declares an open port to ak-shumkar-scanner.
 
 ## SYNOPSIS
 
@@ -14,7 +14,7 @@
 
 ## DESCRIPTION
 
-Declares an open port to openvas-scanner.
+Declares an open port to ak-shumkar-scanner.
 
 ## RETURN VALUE
 

@@ -12,7 +12,7 @@ make_man () {
 
     file=$(tail -n +3 $entry)
     file=${file//\#\# /\# }
-    file="% $head_name($file_ext) Version 1.0 | OpenVAS User Manual"$'\n'$file
+    file="% $head_name($file_ext) Version 1.0 | Ak-Shumkar User Manual"$'\n'$file
 
     filename=${filename//.md/.${file_ext}}
 

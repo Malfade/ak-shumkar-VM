@@ -9,7 +9,7 @@ The API offers three groups of functions:
 3. WMI_REGISTRY_FUNCTIONS: read and write values from/to the registry
 
 These functions are only available when
-**[openvas-smb](https://github.com/greenbone/openvas-smb)** is
+**[ak-shumkar-smb](https://github.com/greenbone/ak-shumkar-smb)** is
 installed.
 
 ## TABLE OF CONTENT

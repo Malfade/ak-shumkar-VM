@@ -19,18 +19,18 @@ enabled. Redis 3.2 and higher are supported.
 
 ## Connection
 
-OpenVAS can currently only access redis via a unix socket. This choice has been
+Ak-Shumkar can currently only access redis via a unix socket. This choice has been
 made for the sake of speed and security. No authentication is supported yet, we
 rely on filesystem permissions to protect the KBs.
 
-The path to the unix socket is `/run/redis-openvas/redis.sock` by default, and
+The path to the unix socket is `/run/redis-ak-shumkar/redis.sock` by default, and
 can be changed using the `db_address` parameter.
 
 On the redis side, use the following directives:
 
 ```
 port 0 # prevent redis from listening on a TCP socket
-unixsocket /run/redis-openvas/redis.sock
+unixsocket /run/redis-ak-shumkar/redis.sock
 unixsocketperm 770
 timeout 0
 ```
@@ -82,7 +82,7 @@ maxclients    512
 
 ## Volatile keys
 
-An expire may be set by openvas for keys which may not be absolutely necessary.
+An expire may be set by ak-shumkar for keys which may not be absolutely necessary.
 
 A `maxmemory-policy` can be chosen in conjunction with `maxmemory`.
 When the memory limit is reached Redis will try to remove keys according
@@ -106,8 +106,8 @@ everything that happens during the execution.
 $ redis-cli -s <path to the redis server socket> MONITOR
 ```
 
-The default path is `/run/redis-openvas/redis.sock`. Then start the scan or
-openvas-nasl. You should be able to follow precisely the interactions
+The default path is `/run/redis-ak-shumkar/redis.sock`. Then start the scan or
+ak-shumkar-nasl. You should be able to follow precisely the interactions
 between the scanner and the KB server.
 
 See also: http://redis.io/commands/MONITOR
@@ -118,10 +118,10 @@ To enter an interactive mode type
 ```
 $ redis-cli -s <path to the redis server socket>
 
-redis /run/redis-openvas/redis.sock> keys *
-1) "OpenVAS.__GlobalDBIndex"
+redis /run/redis-ak-shumkar/redis.sock> keys *
+1) "Ak-Shumkar.__GlobalDBIndex"
 
-redis /run/redis-openvas/redis.sock> select 1
+redis /run/redis-ak-shumkar/redis.sock> select 1
 OK
 ```
 
@@ -129,7 +129,7 @@ Then you can search for keys with a pattern (*"keys *"* will dump all
 keys present):
 
 ```
-redis /run/redis-openvas/redis.sock[1]> keys "*ALARM*"
+redis /run/redis-ak-shumkar/redis.sock[1]> keys "*ALARM*"
 ```
 
 Note that keys will disappear once a scan of a host finished.
@@ -139,6 +139,6 @@ The keys contain sets, not strings. So instead of the `get` command
 you need to use `smembers` to view the content:
 
 ```
-redis /run/redis-openvas/redis.sock[1]> smembers Sun/VirtualBox/Lin/Ver
+redis /run/redis-ak-shumkar/redis.sock[1]> smembers Sun/VirtualBox/Lin/Ver
 1) "4.3.12.93733"
 ```

@@ -15,7 +15,7 @@
 
 This function is used to retrieve entries from the KB. It is mainly used for inter-plugin communication, so data can be transferred between scripts.
 
-If the item is a list, the plugin will fork and each child process will use a different value. The openvas-scanner does NOT remember which child got which value: reading the same item a second time will fork again! You should not call this function when some connections are open if you do not want to see several processes fighting to read or write on the same socket. Although it is internally based on forking, execution of a script is NOT parallel.
+If the item is a list, the plugin will fork and each child process will use a different value. The ak-shumkar-scanner does NOT remember which child got which value: reading the same item a second time will fork again! You should not call this function when some connections are open if you do not want to see several processes fighting to read or write on the same socket. Although it is internally based on forking, execution of a script is NOT parallel.
 
 The first positional argument determines the name of the entry, which should be retrieved.
 
@@ -48,4 +48,4 @@ To avoid forking use [get_kb_list(3)](get_kb_list.md) instead
 
 ## SEE ALSO
 
-**[set_kb_item(3)](set_kb_item.md)**, **[get_kb_list(3)](get_kb_list.md)**, **[replace_kb_item(3)](replace_kb_item.md)**, **[get_host_kb_index(3)](get_host_kb_index.md)**, **[display(3)](../misc/display)**, **[openvas-nasl(1)](../../openvas-nasl.md)**
+**[set_kb_item(3)](set_kb_item.md)**, **[get_kb_list(3)](get_kb_list.md)**, **[replace_kb_item(3)](replace_kb_item.md)**, **[get_host_kb_index(3)](get_host_kb_index.md)**, **[display(3)](../misc/display)**, **[ak-shumkar-nasl(1)](../../ak-shumkar-nasl.md)**

@@ -27,4 +27,4 @@ This function returns nothing.
 
 ## SEE ALSO
 
-**[log_message(3)](log_message.md)**, **[error_message(3)](error_message.md)**, **[openvas-nasl(1)](../../openvas-nasl.md)**
+**[log_message(3)](log_message.md)**, **[error_message(3)](error_message.md)**, **[ak-shumkar-nasl(1)](../../ak-shumkar-nasl.md)**

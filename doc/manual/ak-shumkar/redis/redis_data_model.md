@@ -1,6 +1,6 @@
-# Redis Data Model for OpenVAS
+# Redis Data Model for Ak-Shumkar
 
-- [Redis Data Model for OpenVAS](#redis-data-model-for-openvas)
+- [Redis Data Model for Ak-Shumkar](#redis-data-model-for-ak-shumkar)
   - [DB 0: In-Use List](#db-0-in-use-list)
   - [DB 1: NVTI Cache](#db-1-nvti-cache)
   - [DB 2 .. DB N: Temporary KB for tasks and single scanned host](#db-2--db-n-temporary-kb-for-tasks-and-single-scanned-host)
@@ -9,39 +9,39 @@
   - [Data Content Examples](#data-content-examples)
     - [Before starting a task](#before-starting-a-task)
     - [After loading the data to start a scan](#after-loading-the-data-to-start-a-scan)
-    - [After starting OpenVAS, during One Scan With One Host](#after-starting-openvas-during-one-scan-with-one-host)
+    - [After starting Ak-Shumkar, during One Scan With One Host](#after-starting-ak-shumkar-during-one-scan-with-one-host)
     - [During One Scan With Two Hosts](#during-one-scan-with-two-hosts)
     - [During Two Scans With Each One Hosts](#during-two-scans-with-each-one-hosts)
     - [During Two Scans With Each Two Hosts](#during-two-scans-with-each-two-hosts)
 
-This document explains the current Redis structures as used by OpenVAS.
+This document explains the current Redis structures as used by Ak-Shumkar.
 
 Please refer to [redis_config.md](./redis_config.md) on how to configure and
 manage the redis service.
 
-Having an empty Redis (flushed), when OpenVAS starts, two Redis DBs are
+Having an empty Redis (flushed), when Ak-Shumkar starts, two Redis DBs are
 taken into use. These are DB 0 and DB 1, which are permanent stores and they
-are never deleted or flushed by OpenVAS.
+are never deleted or flushed by Ak-Shumkar.
 
 ## DB 0: In-Use List
 
 In DB 0 there is only one hash type entry called `GVM.__GlobalDBIndex`. In this
-hash is stored a list of in-use DBs. As this is the initial DB, OpenVAS
-never tries to take it for another purpose. Each time in which OpenVAS
+hash is stored a list of in-use DBs. As this is the initial DB, Ak-Shumkar
+never tries to take it for another purpose. Each time in which Ak-Shumkar
 needs to set a new KB, it will start to search from DB 1.
 
 We can see this with the command line client redis-cli:
 
 ```
-$ redis-cli -s /run/redis-openvas/redis.sock
+$ redis-cli -s /run/redis-ak-shumkar/redis.sock
 
-redis /run/redis-openvas/redis.sock> SELECT 0
+redis /run/redis-ak-shumkar/redis.sock> SELECT 0
 OK
 
-redis /run/redis-openvas/redis.sock> KEYS *
+redis /run/redis-ak-shumkar/redis.sock> KEYS *
 1) "GVM.__GlobalDBIndex"
 
-redis /run/redis-openvas/redis.sock> HGETALL GVM.__GlobalDBIndex
+redis /run/redis-ak-shumkar/redis.sock> HGETALL GVM.__GlobalDBIndex
 1) "1"
 2) "1"
 ```
@@ -54,10 +54,10 @@ use. Another way to see the same is using the command
 the hash. If the key exist, we will get the value stored there.
 
 ```
-redis /run/redis-openvas/redis.sock> HGET GVM.__GlobalDBIndex 1
+redis /run/redis-ak-shumkar/redis.sock> HGET GVM.__GlobalDBIndex 1
 "1"
 
-redis /run/redis-openvas/redis.sock> HGET GVM.__GlobalDBIndex 2
+redis /run/redis-ak-shumkar/redis.sock> HGET GVM.__GlobalDBIndex 2
 (nil)
 ```
 
@@ -70,10 +70,10 @@ other information such as NVT’s timestamps and Checksums, for signature
 verification.
 
 ```
-redis /run/redis-openvas/redis.sock[3]> SELECT 1
+redis /run/redis-ak-shumkar/redis.sock[3]> SELECT 1
 OK
 
-redis /run/redis-openvas/redis.sock[1]> KEYS *
+redis /run/redis-ak-shumkar/redis.sock[1]> KEYS *
      1) "nvt:1.3.6.1.4.1.25623.1.0.901173"
      2) "nvt:1.3.6.1.4.1.25623.1.0.120201"
      3) "filename:2017/gb_ubuntu_USN_3384_2.nasl:oid"
@@ -87,20 +87,20 @@ other ones are set types.
 
 ## DB 2 .. DB N: Temporary KB for tasks and single scanned host
 
-To run a task, OpenVAS needs some data, like the target (single hosts, multiple
+To run a task, Ak-Shumkar needs some data, like the target (single hosts, multiple
 hosts, a network) and the port list, a list of plugins to be launched and other
-necessary data to perform the scan. When OpenVAS is started, it gets an scan-id
+necessary data to perform the scan. When Ak-Shumkar is started, it gets an scan-id
 as command parameter.
 
 ```
-openvas --scan-start=<scan-id>
+ak-shumkar --scan-start=<scan-id>
 ```
 
 ### Temporary KB for task
 
-When OpenVAS is started, it takes all the necessary data from a KB. This KB is
-filled by OSPD-OpenVAS, and OpenVAS found this KB because it has a key with
-the scan-id. This is the way in which an OpenVAS process found the KB to perform
+When Ak-Shumkar is started, it takes all the necessary data from a KB. This KB is
+filled by OSPD-Ak-Shumkar, and Ak-Shumkar found this KB because it has a key with
+the scan-id. This is the way in which an Ak-Shumkar process found the KB to perform
 its task.
 Each single task has each own main kb with the data necessary for running the scan
 and this KB is released once the complete scan ended. This means, when all
@@ -143,7 +143,7 @@ DB 2 -> (empty list or set)
 
 ### After loading the data to start a scan
 In DB 2 can be seen some internal/* keys. While almost all keys are used for
-internal communication between OpenVAS and OSPD-OpenVAS, only
+internal communication between Ak-Shumkar and OSPD-Ak-Shumkar, only
 'internal/<scan-id>/scanprefs' has the data necessary to run the scan.
 
 ```
@@ -170,7 +170,7 @@ DB 2 -> 1) "internal/dbindex"
         5) "internal/acc04534-54b4-4137-a78a-c3d4441ede37/scanprefs"
         6) "internal/dd91d963-d71f-4c98-bc18-c6fae29633aa/globalscanid"
 ```
-### After starting OpenVAS, during One Scan With One Host
+### After starting Ak-Shumkar, during One Scan With One Host
 
 ```
 DB 0 -> 1) "GVM.__GlobalDBIndex" -> "1" "1"

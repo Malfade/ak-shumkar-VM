@@ -29,5 +29,5 @@ Currently, there are the following encapsulation types:
 
 ## RETURN VALUE
 
-Return the transport encapsulation mode (OPENVAS_ENCAPS_*) for the given PORT.  If no such encapsulation mode has been stored in the knowledge base (or its value is < 0), OPENVAS_ENCAPS_IP is currently returned.
+Return the transport encapsulation mode (AK-SHUMKAR_ENCAPS_*) for the given PORT.  If no such encapsulation mode has been stored in the knowledge base (or its value is < 0), AK-SHUMKAR_ENCAPS_IP is currently returned.
 The return value depends on the parameters. An integer or a string with the encapsulation mode or NULL on error.

@@ -1,20 +1,20 @@
-# openvas-nasl-lint
+# ak-shumkar-nasl-lint
 
 ## NAME
 
-openvas-nasl-lint - OpenVAS standalone NASL linter
+ak-shumkar-nasl-lint - Ak-Shumkar standalone NASL linter
 
 ## SYNOPSIS
 
-**openvas-nasl-lint** \[*options*\]* nasl_file*
+**ak-shumkar-nasl-lint** \[*options*\]* nasl_file*
 
 ## DESCRIPTION
 
-OpenVAS is a framework of several services and tools offering a
+Ak-Shumkar is a framework of several services and tools offering a
 comprehensive and powerful vulnerability scanning and vulnerability
 management solution.
 
-**openvas-nasl-lint** is linter targeted at the NASL language.
+**ak-shumkar-nasl-lint** is linter targeted at the NASL language.
 
 ## OPTIONS
 
@@ -40,4 +40,4 @@ included below.
 
 ## SEE ALSO
 
-**[openvas(1)](../openvas/openvas.md)**, **[openvas-nasl(1)](openvas-nasl.md)**
+**[ak-shumkar(1)](../ak-shumkar/ak-shumkar.md)**, **[ak-shumkar-nasl(1)](ak-shumkar-nasl.md)**

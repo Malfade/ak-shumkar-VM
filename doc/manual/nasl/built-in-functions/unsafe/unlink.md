@@ -2,7 +2,7 @@
 
 ## NAME
 
-**unlink** - removes a file on the openvas scanner host
+**unlink** - removes a file on the ak-shumkar scanner host
 
 ## SYNOPSIS
 
@@ -12,7 +12,7 @@
 
 ## DESCRIPTION
 
-This function removes a file on the openvas-scanner host and does not return any value
+This function removes a file on the ak-shumkar-scanner host and does not return any value
 
 ## RETURN VALUE
 

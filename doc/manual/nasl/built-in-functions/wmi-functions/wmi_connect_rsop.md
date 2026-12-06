@@ -78,7 +78,7 @@ set_kb_item( name:"SMB_or_WMI/access_successful", value:TRUE );
 
 ## NOTE
 
-In order to be able to use the WMI client of the openvas-scanner, **[openvas-smb](https://github.com/greenbone/openvas-smb)** has to be installed.
+In order to be able to use the WMI client of the ak-shumkar-scanner, **[ak-shumkar-smb](https://github.com/greenbone/ak-shumkar-smb)** has to be installed.
 
 ## SEE ALSO
 

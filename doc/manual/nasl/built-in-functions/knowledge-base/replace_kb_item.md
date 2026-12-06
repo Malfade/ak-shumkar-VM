@@ -46,4 +46,4 @@ replace_kb_item(name: "foo", value: "baz");
 
 ## SEE ALSO
 
-**[get_kb_item(3)](get_kb_item.md)**, **[get_kb_list(3)](get_kb_list.md)**, **[set_kb_item(3)](set_kb_item.md)**, **[get_host_kb_index(3)](get_host_kb_index.md)**, **[openvas-nasl(1)](../../openvas-nasl.md)**
+**[get_kb_item(3)](get_kb_item.md)**, **[get_kb_list(3)](get_kb_list.md)**, **[set_kb_item(3)](set_kb_item.md)**, **[get_host_kb_index(3)](get_host_kb_index.md)**, **[ak-shumkar-nasl(1)](../../ak-shumkar-nasl.md)**

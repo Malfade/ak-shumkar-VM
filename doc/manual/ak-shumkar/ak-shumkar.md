@@ -1,22 +1,22 @@
-# openvas
+# ak-shumkar
 
 ## NAME
 
-openvas - The Scanner of the Greenbone Vulnerability Management
+ak-shumkar - The Scanner of the Ak-Shumkar Vulnerability Management
 
 ## SYNOPSIS
 
-**openvas \[ -V \] \[ -h \] \[ -c ***config-file ***\] \[ \--scan-start
+**ak-shumkar \[ -V \] \[ -h \] \[ -c ***config-file ***\] \[ \--scan-start
 ***scan-uuid ***\"\]** ** \[ -u \] \[ -s \] \[ -y \]**
 
 ## DESCRIPTION
 
-**Greenbone Vulnerability Management (GVM)** is a vulnerability auditing
-and management framework made up of several modules. The OpenVAS
-Scanner, **openvas** is in charge of executing many security tests
+**Ak-Shumkar Vulnerability Management (Ak-Shumkar VM)** is a vulnerability auditing
+and management framework made up of several modules. The Ak-Shumkar
+Scanner, **ak-shumkar** is in charge of executing many security tests
 against many target hosts in a highly optimized way.
 
-**openvas** inspects the remote hosts to list all the vulnerabilities
+**ak-shumkar** inspects the remote hosts to list all the vulnerabilities
 and common misconfigurations that affects them.
 
 It is a command line tool with parameters to update the feed of
@@ -28,7 +28,7 @@ to be placed and from where the results can be retrieved.
 
 **-c ***\<config-file\>***, \--config-file=***\<config-file\>*
 
-:   Use the alternate configuration file instead of *\@OPENVAS_CONF@*
+:   Use the alternate configuration file instead of *\@AK-SHUMKAR_CONF@*
 
 **-V, \--version**
 
@@ -56,18 +56,18 @@ to be placed and from where the results can be retrieved.
 
 ## THE CONFIGURATION FILE
 
-The default **openvas** configuration file, *\@OPENVAS_CONF@* contains
+The default **ak-shumkar** configuration file, *\@AK-SHUMKAR_CONF@* contains
 these options:
 
 plugins_folder
 
 :   Contains the location of the plugins folder. This is usually
-    \@OPENVAS_NVT_DIR@, but you may change this.
+    \@AK-SHUMKAR_NVT_DIR@, but you may change this.
 
 include_folders
 
 :   Contains the location of the include file folder. This is usually
-    \@OPENVAS_NVT_DIR@, but you may change this.
+    \@AK-SHUMKAR_NVT_DIR@, but you may change this.
 
 max_hosts
 
@@ -88,10 +88,10 @@ max_checks
 
 log_whole_attack
 
-:   If this option is set to \'yes\', openvas will store the name, pid,
+:   If this option is set to \'yes\', ak-shumkar will store the name, pid,
     date and target of each plugin launched. This is helpful for
     monitoring and debugging purpose, however this option might make
-    openvas fill your disk rather quickly.
+    ak-shumkar fill your disk rather quickly.
 
 db_address
 
@@ -104,14 +104,14 @@ report_scripts
     option expects a valid path to store a file with scripts stats.
     Script run durations are collected only if the log_whole_attack
     setting is set to 'yes'. This is helpful for monitoring and
-    debugging purpose, however this option might make openvas fill
+    debugging purpose, however this option might make ak-shumkar fill
     your disk rather quickly.
 
 debug_tls
 
 :   This is an scanner-only option which allows you to set the TLS log
     level. The level is an integer between 0 and 9. Higher values mean
-    more verbosity and might make openvas fill your disk rather quickly.
+    more verbosity and might make ak-shumkar fill your disk rather quickly.
     The default value is 0 (disabled).
 
 Larger values should only be used with care, since they may reveal
@@ -121,13 +121,13 @@ Use a debug level over 10 to enable all debugging options.
 
 log_plugins_name_at_load
 
-:   If this option is set to \'yes\', openvas will log the name of each
+:   If this option is set to \'yes\', ak-shumkar will log the name of each
     plugin being loaded at startup, or each time it receives the HUP
     signal.
 
 cgi_path
 
-:   By default, openvas looks for default CGIs in /cgi-bin and /scripts.
+:   By default, ak-shumkar looks for default CGIs in /cgi-bin and /scripts.
     You may change these to something else to reflect the policy of your
     site. The syntax of this option is the same as the shell \$PATH
     variable: path1:path2:\...
@@ -139,12 +139,12 @@ port_range
     range (\"1-1500\"), several ports (\"21,23,80\"), several ranges of
     ports (\"1-1500,32000-33000\"). Note that you can specify UDP and
     TCP ports by prefixing each range by T or U. For instance, the
-    following range will make openvas scan UDP ports 1 to 1024 and TCP
+    following range will make ak-shumkar scan UDP ports 1 to 1024 and TCP
     ports 1 to 65535 : \"T:1-65535,U:1-1024\".
 
 test_alive_hosts_only
 
-:   If this option is set to \'yes\', openvas will scan the target list
+:   If this option is set to \'yes\', ak-shumkar will scan the target list
     for alive hosts in a separate process while only testing those hosts
     which are identified as alive. This boosts the scan speed of target
     ranges with a high amount of dead hosts significantly.
@@ -172,7 +172,7 @@ icmp_grace_period
 
 optimize_test
 
-:   By default, optimize_test is enabled which means openvas does trust
+:   By default, optimize_test is enabled which means ak-shumkar does trust
     the remote host banners and is only launching plugins against the
     services they have been designed to check. For example it will check
     a web server claiming to be IIS only for IIS related flaws but will
@@ -197,7 +197,7 @@ test_empty_vhost
 checks_read_timeout
 
 :   Number of seconds that the security checks will wait for when doing
-    a recv(). You should increase this value if you are running openvas
+    a recv(). You should increase this value if you are running ak-shumkar
     across a slow network link (testing a host via a dialup connection
     for instance).
 
@@ -237,16 +237,16 @@ non_simult_ports
 
 :   Some services (in particular SMB) do not appreciate multiple
     connections at the same time coming from the same host. This option
-    allows you to prevent openvas to make two connections on the same
+    allows you to prevent ak-shumkar to make two connections on the same
     given ports at the same time. The syntax of this option is
     \"port1\[, port2\...\]\". Note that you can use the KB notation of
-    openvas to designate a service formally. Ex: \"139, Services/www\",
-    will prevent openvas from making two connections at the same time on
+    ak-shumkar to designate a service formally. Ex: \"139, Services/www\",
+    will prevent ak-shumkar from making two connections at the same time on
     port 139 and on every port which hosts a web server.
 
 allow_simultaneous_ips
 
-:   If set to no, this option prevent openvas to scan more than one
+:   If set to no, this option prevent ak-shumkar to scan more than one
     different IPs (e.g. the IPv4 and IPv6 addresses) which belong to the
     same host at the same time. Default, yes.
 
@@ -275,27 +275,27 @@ max_vts_timeouts
 
 safe_checks
 
-:   Most of the time, openvas attempts to reproduce an exceptional
+:   Most of the time, ak-shumkar attempts to reproduce an exceptional
     condition to determine if the remote services are vulnerable to
     certain flaws. This includes the reproduction of buffer overflows or
     format strings, which may make the remote server crash. If you set
-    this option to \'yes\', openvas will disable the plugins which have
+    this option to \'yes\', ak-shumkar will disable the plugins which have
     the potential to crash the remote services, and will at the same
     time make several checks rely on the banner of the service tested
     instead of its behavior towards a certain input. This reduces false
-    positives and makes openvas nicer towards your network, however this
+    positives and makes ak-shumkar nicer towards your network, however this
     may make you miss important vulnerabilities (as a vulnerability
     affecting a given service may also affect another one).
 
 auto_enable_dependencies
 
-:   OpenVAS plugins use the result of each other to execute their job.
+:   Ak-Shumkar plugins use the result of each other to execute their job.
     For instance, a plugin which logs into the remote SMB registry will
     need the results of the plugin which finds the SMB name of the
     remote host and the results of the plugin which attempts to log into
     the remote host. If you want to only select a subset of the plugins
     available, tracking the dependencies can quickly become tiresome. If
-    you set this option to \'yes\', openvas will automatically enable
+    you set this option to \'yes\', ak-shumkar will automatically enable
     the plugins that are depended on.
 
 hosts_allow
@@ -375,14 +375,14 @@ mqtt_pass
 :   Password for authenticated MQTT communication The other options in
     this file can usually be redefined by the client.
 
-openvasd_server
+ak_shumkard_server
 
-:   Openvasd server URI to Rust implementation of Notus. It has
+:   Ak-Shumkard server URI to Rust implementation of Notus. It has
     priority over MQTT settings.
 
 x-apikey
 
-:   API Key for authenticate against openvasd when Notus Rust
+:   API Key for authenticate against ak-shumkard when Notus Rust
     implementation is enabled.
 
 nasl_no_signature_check
@@ -394,17 +394,17 @@ The other options in this file can usually be redefined by the client.
 
 ## NETWORK USAGE
 
-Bear in mind that OpenVAS can be quite network intensive. Even if the
-OpenVAS developers have taken every effort to avoid packet loss
+Bear in mind that Ak-Shumkar can be quite network intensive. Even if the
+Ak-Shumkar developers have taken every effort to avoid packet loss
 (including transparently resending UDP packets, waiting for data to be
 received in TCP connections, etc.) so bandwidth use should always be
 closely monitored, with current server hardware, bandwidth is usually
-the bottleneck in a OpenVAS scan. It might not became too apparent in
+the bottleneck in a Ak-Shumkar scan. It might not became too apparent in
 the final reports, scanners will still run, holes might be detected, but
-you will risk to run into *false negatives* (i.e. OpenVAS will not
+you will risk to run into *false negatives* (i.e. Ak-Shumkar will not
 report a security hole that is present in a remote host)
 
-Users might need to tune OpenVAS configuration if running the scanner in
+Users might need to tune Ak-Shumkar configuration if running the scanner in
 low bandwidth conditions (*low* being \'less bandwidth that the one your
 hardware system can produce) or otherwise will get erratic results.
 There are several parameters that can be modified to reduce network
@@ -413,8 +413,8 @@ load:
 checks_read_timeout
 
 :   The default value is set to 5 seconds, that can (should) be
-    increased if network bandwidth is low in the openvas.conf or
-    openvasrc configuration files. Notice that it is recommended to
+    increased if network bandwidth is low in the ak-shumkar.conf or
+    ak-shumkarrc configuration files. Notice that it is recommended to
     increase this this value, if you are running a test outside your LAN
     (i.e. to Internet hosts through an Internet connection), to over 10
     seconds.
@@ -428,12 +428,12 @@ max_checks
 
 :   Number of checks to test at the same time it can be as low as you
     want it to be and it will also reduce network load and improve
-    performance (obviously 1 is the minimum) Notice that OpenVAS will
+    performance (obviously 1 is the minimum) Notice that Ak-Shumkar will
     spawn max_hosts \* max_checks processes.
 
 drop_privileges
 
-:   If this preference is set to \'yes\', OpenVAS will attempt to drop
+:   If this preference is set to \'yes\', Ak-Shumkar will attempt to drop
     its root privilege before launching any VT and the new process owner
     is \'nobody\'; the default value of this preference is \'no\',
     meaning no change in behaviour.
@@ -454,7 +454,7 @@ vendor_version
 Other options might be using the QoS features offered by your server
 operating system or your network to improve the bandwidth use.
 
-It is not easy to give a bandwidth estimate for a OpenVAS run, you will
+It is not easy to give a bandwidth estimate for a Ak-Shumkar run, you will
 probably need to make your own counts. However, assuming you test 65536
 TCP ports. This will require at least a single packet per port that is
 at least 40 bytes large. Add 14 bytes for the ethernet header and you
@@ -469,20 +469,18 @@ the amount of data to be transferred significantly.
 
 ## SEE ALSO
 
-**gvmd(8)**, **gsad(8)**, **ospd-openvas(8)**, **[openvas-nasl(1)](../nasl/openvas-nasl.md)**,
-**[openvas-nasl-lint(1)](../nasl/openvas-nasl-lint.md)**
+**gvmd(8)**, **gsad(8)**, **ospd-ak-shumkar(8)**, **[ak-shumkar-nasl(1)](../nasl/ak-shumkar-nasl.md)**,
+**[ak-shumkar-nasl-lint(1)](../nasl/ak-shumkar-nasl-lint.md)**
 
 ## MORE INFORMATION
 
-The canonical places where you will find more information about OpenVAS
+The canonical places where you will find more information about Ak-Shumkar
 are:
 
-> [Community Portal](https://community.greenbone.net)\
-> [Development Platform](https://github.com/greenbone)\
-> [Traditional home site](https://www.openvas.org)
+> [Project Repository](https://github.com/Malfade/ak-shumkar-VM)
 
 ## AUTHORS
 
-openvas was forked from nessusd in 2005. Nessusd was written by Renaud
+ak-shumkar was forked from nessusd in 2005. Nessusd was written by Renaud
 Deraison \<deraison@cvs.nessus.org\>. Most new code since 2005 developed
 by Greenbone AG.

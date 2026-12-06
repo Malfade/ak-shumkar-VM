@@ -52,9 +52,9 @@ These constants are actually variables, i.e., their value can be modified in a s
     - TH_URG = 0x20. This TCP flag indicates that the packet contains urgent data
 - Miscellaneous constants
   - NULL is the undefined value
-- openvas-scanner glue
-  - description is set to 1 when openvas-scanner parses the script the first time (to get its name, description, summary, etc.), then to 0 when it is run.
-  - COMMAND_LINE is set to 0 when the script is run by openvas-scanner or to 1 when it is run by the NASL standalone interpreter.
+- ak-shumkar-scanner glue
+  - description is set to 1 when ak-shumkar-scanner parses the script the first time (to get its name, description, summary, etc.), then to 0 when it is run.
+  - COMMAND_LINE is set to 0 when the script is run by ak-shumkar-scanner or to 1 when it is run by the NASL standalone interpreter.
 - NASL constants
   - ERR_NOERR = 0
   - ERR_ETIMEDOUT = 1

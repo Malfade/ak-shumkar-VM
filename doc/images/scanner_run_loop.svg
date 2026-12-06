@@ -6894,7 +6894,7 @@ SVGElement.prototype.getTransformToElement = SVGElement.prototype.getTransformTo
          id="tspan3490"
          x="87.080246"
          y="92.066055"
-         style="stroke-width:0.264583">Run openvas --scan-stop=&lt;scan_id&gt;</tspan></text>
+         style="stroke-width:0.264583">Run ak-shumkar --scan-stop=&lt;scan_id&gt;</tspan></text>
     <text
        xml:space="preserve"
        style="font-style:normal;font-weight:normal;font-size:4.23333px;line-height:0.5;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583"
@@ -6966,7 +6966,7 @@ SVGElement.prototype.getTransformToElement = SVGElement.prototype.getTransformTo
          x="87.498825"
          y="167.83842"
          style="font-size:1.05833px;stroke-width:0.264583"
-         id="tspan3624-8">The openvas PID of the scan task process .is stored in main kb found before, under the key &quot;internal/ovas_pid&quot;.  </tspan></text>
+         id="tspan3624-8">The ak-shumkar PID of the scan task process .is stored in main kb found before, under the key &quot;internal/ovas_pid&quot;.  </tspan></text>
     <rect
        style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.462086;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect3488-7-6"

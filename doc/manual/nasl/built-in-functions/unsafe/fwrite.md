@@ -2,7 +2,7 @@
 
 ## NAME
 
-**fwrite** - write a file on the openvas-scanner host
+**fwrite** - write a file on the ak-shumkar-scanner host
 
 ## SYNOPSIS
 
@@ -12,7 +12,7 @@
 
 ## DESCRIPTION
 
-This function is used to write a file on the openvas-scanner host. It is not necessary to open/close a file descriptor. If the file already exists, it gets overwritten.
+This function is used to write a file on the ak-shumkar-scanner host. It is not necessary to open/close a file descriptor. If the file already exists, it gets overwritten.
 
 *data* is a *string* parameter. It contains the data, which is written into a file.
 
