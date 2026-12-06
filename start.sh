@@ -780,4 +780,26 @@ echo "✅ Stack is up and running!"
 echo "📍 Access GSA at: http://localhost:9393"
 if [[ "${USE_PATCHED_GVMD}" == "1" ]]; then
   echo "🧩 gvmd: patched image (OpenVAS + CVE composite scanner types 11/12)."
+  echo "⏳ Waiting for gvmd to register composite scanner 'Ak-Shumkar + CVE'..."
+  gvmd_ctr="${COMPOSE_PROJECT_NAME}-gvmd-1"
+  for _ in $(seq 1 30); do
+    if docker exec --user 1001 "${gvmd_ctr}" gvmd --get-scanners >/dev/null 2>&1; then
+      break
+    fi
+    sleep 2
+  done
+  if ! docker exec --user 1001 "${gvmd_ctr}" gvmd --get-scanners 2>/dev/null | grep -q 'openvas-cve'; then
+    if docker exec --user 1001 "${gvmd_ctr}" gvmd \
+      --create-scanner="Ak-Shumkar + CVE" \
+      --scanner-host=/run/ospd/ospd-openvas.sock \
+      --scanner-port=0 \
+      --scanner-type=11 \
+      --no-default-certs >/dev/null 2>&1; then
+      echo "✅ Composite scanner 'Ak-Shumkar + CVE' (type 11) registered."
+    else
+      echo "⚠️ Could not auto-register composite scanner (you can add it in Web UI -> Configuration -> Scanners)."
+    fi
+  else
+    echo "✅ Composite scanner 'Ak-Shumkar + CVE' already registered."
+  fi
 fi
